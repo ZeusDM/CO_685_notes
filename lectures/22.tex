@@ -1,0 +1,217 @@
+\lecture{22}{2026-12-01}{Lattice-Based Zero-Knowledge Proofs, SIS, and Rejection Sampling}
+
+Recall Schnorr's interactive zero-knowledge proof of knowledge over a group \(G = \langle P \rangle\) of prime order \(q\): to prove knowledge of \(x \in \mathbb{Z}_q\) such that \(Q = xP\), the prover samples \(y \xleftarrow{\$} \mathbb{Z}_q\), sends \(W = yP\), receives a challenge \(c \xleftarrow{\$} \mathbb{Z}_q\), and replies with \(z = y + cx \pmod q\), which the verifier checks via \(zP = W + cQ\).
+
+We can construct an analogous three-round protocol in the LWE setting.
+
+\begin{example}[Schnorr ZKP over LWE]\label{ex:lwe-schnorr}
+    Fix a public matrix \(A \in \mathbb{Z}_q^{m \times n}\) with \(n > m\).
+    The prover knows a \emph{small} secret vector \(s \in \mathbb{Z}_q^n\) such that \(b \equiv As \pmod q\), while the verifier knows \((A, b)\).
+    The algorithms \(\mathsf{Prover}(s, A, b)\) and \(\mathsf{Verifier}(A, b)\) interact as follows:
+    \begin{enumerate}
+        \item The prover samples a small vector \(y \in \mathbb{Z}_q^n\) and sends \(W = Ay \pmod q\) to the verifier.
+        \item The verifier samples a small scalar challenge \(c \in \mathbb{Z}_q\) and sends \(c\) to the prover.
+        \item The prover computes \(z = y + cs \pmod q\) and sends \(z\) to the verifier.
+        \item The verifier checks that \(Az \equiv W + cb \pmod q\) and that \(z\) is small. If both checks hold, the verifier accepts; otherwise, it rejects.
+    \end{enumerate}
+\end{example}
+
+If both parties follow the protocol, correctness holds by linearity: since the scalar \(c\) commutes with \(A\),
+\[
+    Az = A(y + cs) = Ay + c(As) \equiv W + cb \pmod q.
+\]
+Moreover, when \(y\), \(c\), and \(s\) are all small---say \(\|s\|_\infty \le \beta\), \(|c|_q \le \tau\), and \(\|y\|_\infty \le \gamma\)---the response \(z = y + cs\) is also small, satisfying \(\|z\|_\infty \le \gamma + \tau\beta\).
+Notice that requiring \(z\) to be small in the verification step is essential.
+Because \(A \in \mathbb{Z}_q^{m \times n}\) is wide (\(n > m\)), any target vector in \(\mathbb{Z}_q^m\) admits many preimages under \(A\) via Gaussian elimination; without a norm check, a cheating prover could trivially solve \(Az \equiv W + cb \pmod q\) for an arbitrary non-small \(z\).
+
+Although standard LWE is written with an explicit error vector as \(b \equiv As + e \pmod q\), working with the homogeneous form \(b \equiv As \pmod q\) for a wide matrix \(A\) is equivalent.
+In the forward direction, given an LWE instance \(b \equiv As + e \pmod q\) with \(A \in \mathbb{Z}_q^{m \times n}\), \(s \in \mathbb{Z}_q^n\), and \(e \in \mathbb{Z}_q^m\), we can rewrite it as
+\[
+    b \equiv \begin{pmatrix} A & I_m \end{pmatrix} \begin{pmatrix} s \\ e \end{pmatrix} = A' s' \pmod q,
+\]
+where \(A' = \begin{pmatrix} A & I_m \end{pmatrix} \in \mathbb{Z}_q^{m \times (n + m)}\) and \(s' = (s, e)^T \in \mathbb{Z}_q^{n + m}\) is small (which is especially natural when \(\chi_s = \chi_e\)).
+Conversely, suppose we are given a wide instance \((A, b = As \pmod q)\) with \(n > m\) where \(A \in \mathbb{Z}_q^{m \times n}\) has full row rank \(m\) and \(s \in \mathbb{Z}_q^n\) is small.
+Permuting the columns of \(A\) (and the corresponding entries of \(s\)) without loss of generality, write \(A = \begin{pmatrix} A_1 & A_2 \end{pmatrix}\) where \(A_1 \in \mathbb{Z}_q^{m \times (n - m)}\) and \(A_2 \in \mathbb{Z}_q^{m \times m}\) is invertible modulo \(q\).
+Multiplying on the left by \(A_2^{-1}\) and partitioning \(s = (s_1, s_2)^T \in \mathbb{Z}_q^{n - m} \times \mathbb{Z}_q^m\) gives
+\[
+    b' = A_2^{-1} b = A_2^{-1} A s \equiv (A_2^{-1} A_1) s_1 + s_2 \pmod q.
+\]
+When \(A\) is uniformly random, \(\tilde{A} = A_2^{-1} A_1\) is uniformly random in \(\mathbb{Z}_q^{m \times (n - m)}\), recovering a standard LWE instance \((\tilde{A}, \tilde{A} s_1 + e)\) with secret \(s_1\) and error \(e = s_2\).
+
+\section*{Soundness and the Short Integer Solution Problem}
+
+Suppose we attempt to adapt the special-soundness argument from Schnorr's protocol to \Cref{ex:lwe-schnorr} using two accepting transcripts \((W, c, z)\) and \((W, c', z')\) with \(c \neq c'\).
+Since both transcripts verify, we have \(Az \equiv W + cb \pmod q\) and \(Az' \equiv W + c'b \pmod q\), with \(z, z'\) and \(c, c'\) all small.
+Subtracting the two congruences yields
+\[
+    A(z - z') \equiv (c - c')b \pmod q,
+\]
+where both \(z - z'\) and \(c - c'\) remain small.
+However, if we try to isolate \(b\) by multiplying through by \((c - c')^{-1} \bmod q\), we obtain
+\[
+    A\bigl((c - c')^{-1}(z - z')\bigr) \equiv b \pmod q,
+\]
+and since \((c - c')^{-1} \bmod q\) is generally \emph{not} small, \((c - c')^{-1}(z - z') \bmod q\) is no longer a small vector.
+
+To avoid inverting modulo \(q\), suppose instead that we obtain \emph{three} accepting transcripts \((W, c_1, z_1)\), \((W, c_2, z_2)\), and \((W, c_3, z_3)\) sharing the same commitment \(W\) with distinct challenges.
+Define the pairwise differences
+\[
+    \tilde{z}_1 = z_1 - z_2, \quad \tilde{c}_1 = c_1 - c_2, \qquad\text{and}\qquad \tilde{z}_2 = z_1 - z_3, \quad \tilde{c}_2 = c_1 - c_3.
+\]
+Subtracting the verification equations gives
+\[
+    A\tilde{z}_1 \equiv \tilde{c}_1 b \pmod q \qquad\text{and}\qquad A\tilde{z}_2 \equiv \tilde{c}_2 b \pmod q.
+\]
+Multiplying the first congruence by \(\tilde{c}_2\) and the second by \(\tilde{c}_1\) yields
+\[
+    A(\tilde{c}_2 \tilde{z}_1) \equiv \tilde{c}_1 \tilde{c}_2 b \pmod q \qquad\text{and}\qquad A(\tilde{c}_1 \tilde{z}_2) \equiv \tilde{c}_1 \tilde{c}_2 b \pmod q,
+\]
+and subtracting eliminates \(b\) completely without modular inversion:
+\[
+    A(\tilde{c}_2 \tilde{z}_1 - \tilde{c}_1 \tilde{z}_2) \equiv 0 \pmod q.
+\]
+
+Let \(\tilde{y} = \tilde{c}_2 \tilde{z}_1 - \tilde{c}_1 \tilde{z}_2\).
+To see how short \(\tilde{y}\) is, assume \(\|s\|_\infty \le \beta\), \(|c_i|_q \le \tau\), and \(\|y\|_\infty \le \gamma\), so that any accepting response satisfies \(\|z_i\|_\infty \le \gamma + \tau\beta\).
+Then \(\|\tilde{z}_j\|_\infty \le 2(\gamma + \tau\beta)\) and \(|\tilde{c}_j|_q \le 2\tau\) for \(j \in \{1, 2\}\), which bounds \(\tilde{y}\) by
+\[
+    \|\tilde{y}\|_\infty = \|\tilde{c}_2 \tilde{z}_1 - \tilde{c}_1 \tilde{z}_2\|_\infty \le 2 \cdot (2\tau) \cdot 2(\gamma + \tau\beta) = 8\tau(\gamma + \tau\beta).
+\]
+Whenever \(\tilde{y} \not\equiv 0 \pmod q\), this gives a short non-zero vector in the kernel of \(A\) modulo \(q\), motivating the \emph{Short Integer Solution} problem.
+
+\begin{definition}[Short Integer Solution (SIS)]\label{def:sis}
+    Let \(m, n, q \in \mathbb{N}\) and \(\beta > 0\).
+    Given a uniformly random matrix \(A \xleftarrow{\$} \mathbb{Z}_q^{m \times n}\), the \emph{Short Integer Solution} (\(\operatorname{SIS}(m, n, q, \beta)\)) problem asks to find a non-zero vector \(y \in \mathbb{Z}_q^n \setminus \{0\}\) such that
+    \[
+        Ay \equiv 0 \pmod q \qquad\text{and}\qquad \|y\|_\infty \le \beta.
+    \]
+\end{definition}
+
+As illustrated in \Cref{fig:lwe-sis-tradeoff}, LWE and SIS behave oppositely as the norm bound \(\beta\) varies from \(0\) to \(q/2\).
+Increasing \(\beta\) makes LWE \emph{harder} (wider secrets and noise obscure the linear structure), whereas increasing \(\beta\) makes SIS \emph{easier} (more short vectors lie in the kernel of \(A\)), with the two regimes crossing around the injective--surjective threshold (around \(\sqrt{q}\) in the balanced regime).
+In the protocol above, the public-key secret \(s\) lives at a small LWE width \(\beta\), while the extracted vector \(\tilde{y}\) lives at a much larger width up to \(8\tau(\gamma + \tau\beta)\).
+Parameters must therefore balance this tension: the secret width must be large enough that LWE remains hard, yet the extracted width must remain small enough that SIS is still hard.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[>=Stealth, scale=1.05]
+        % Axes
+        \draw[->, thick] (0, 0) -- (6.2, 0) node[right] {\(\beta\)};
+        \draw[->, thick] (0, 0) -- (0, 3.6) node[above] {Difficulty};
+
+        % SIS curve (decreasing)
+        \draw[thick, blue!60!black, ->] plot[smooth, tension=0.7]
+            coordinates {(0.55, 3.2) (1.2, 1.85) (2.3, 0.95) (3.8, 0.42) (5.4, 0.2)};
+        \node[blue!60!black, right, font=\small] at (0.6, 3.1) {\(\mathsf{SIS}\)};
+
+        % LWE curve (increasing)
+        \draw[thick, red!65!black, ->] plot[smooth, tension=0.7]
+            coordinates {(0.4, 0.15) (1.5, 0.4) (2.5, 0.9) (3.5, 1.85) (4.5, 3.25)};
+        \node[red!65!black, right, font=\small] at (4.5, 3.1) {\(\mathsf{LWE}\)};
+
+        % Threshold dashed line at sqrt(q)
+        \draw[dashed, gray] (2.4, 0) -- (2.4, 2.5);
+        \node[above, font=\small] at (2.4, 2.5) {\(\sqrt{q}\)};
+
+        % Axis ticks and labels
+        \node[below left, font=\small] at (0, 0) {\(0\)};
+        \draw (0.9, 0.08) -- (0.9, -0.08) node[below, align=center, font=\footnotesize] {LWE\\width};
+        \draw (3.9, 0.08) -- (3.9, -0.08) node[below, align=center, font=\footnotesize] {\(\tilde{y}\)\\width};
+        \draw (5.6, 0.08) -- (5.6, -0.08) node[below, font=\small] {\(\frac{q}{2}\)};
+    \end{tikzpicture}
+    \caption{Schematic tradeoff between LWE and SIS difficulty as a function of the norm bound \(\beta\).}
+    \label{fig:lwe-sis-tradeoff}
+\end{figure}
+
+Putting the two cases (\(\tilde{y} \not\equiv 0 \pmod q\) and \(\tilde{y} \equiv 0 \pmod q\)) together gives the following knowledge-soundness property for \Cref{ex:lwe-schnorr}.
+
+\begin{proposition}\label{prop:lwe-schnorr-ks}
+    Let the verifier in \Cref{ex:lwe-schnorr} accept responses \(z\) with \(\|z\|_\infty \le B\) (e.g., \(B = \gamma + \tau\beta\), or \(B = \gamma - \tau\beta\) under rejection sampling below), and suppose \(8\tau B < q/2\).
+    Given three accepting transcripts \((W, c_1, z_1)\), \((W, c_2, z_2)\), and \((W, c_3, z_3)\) with distinct challenges satisfying \(|c_i|_q \le \tau\) and \(\gcd(c_1 - c_2, c_1 - c_3) = 1\), an extractor can efficiently recover either:
+    \begin{enumerate}
+        \item a solution \(\tilde{y}\) to \(\operatorname{SIS}(m, n, q, 8\tau B)\), or
+        \item a short integer vector \(s' \in \mathbb{Z}^n\) satisfying \(As' \equiv b \pmod q\) with \(\|s'\|_\infty \le 2B\).
+    \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+    Form \(\tilde{z}_1 = z_1 - z_2\), \(\tilde{c}_1 = c_1 - c_2\), \(\tilde{z}_2 = z_1 - z_3\), \(\tilde{c}_2 = c_1 - c_3\), and \(\tilde{y} = \tilde{c}_2 \tilde{z}_1 - \tilde{c}_1 \tilde{z}_2\) as above.
+    We already showed \(A\tilde{y} \equiv 0 \pmod q\) and \(\|\tilde{y}\|_\infty \le 8\tau B\).
+    If \(\tilde{y} \not\equiv 0 \pmod q\), then \(\tilde{y}\) is a valid \(\operatorname{SIS}(m, n, q, 8\tau B)\) solution.
+
+    Otherwise, \(\tilde{y} \equiv 0 \pmod q\).
+    Since \(\|\tilde{y}\|_\infty \le 8\tau B < q/2\), no wrap-around occurs modulo \(q\), so the equality
+    \[
+        \tilde{c}_2 \tilde{z}_1 = \tilde{c}_1 \tilde{z}_2
+    \]
+    holds over \(\mathbb{Z}^n\).
+    (In lecture, showing that this extracts a short solution \(s'\) was left as an exercise; we complete the argument below.)
+    Because \(\gcd(\tilde{c}_1, \tilde{c}_2) = 1\), the integer \(\tilde{c}_1\) divides every coordinate of \(\tilde{z}_1\) over \(\mathbb{Z}\).
+    Setting \(s' = \tilde{z}_1 / \tilde{c}_1 \in \mathbb{Z}^n\) therefore gives an integer vector with \(\|s'\|_\infty = \|\tilde{z}_1\|_\infty / |\tilde{c}_1| \le 2B\) and
+    \[
+        \tilde{c}_1 (As' - b) = A\tilde{z}_1 - \tilde{c}_1 b \equiv 0 \pmod q.
+    \]
+    Since \(0 < |\tilde{c}_1| \le 2\tau < q\) (assuming \(q\) is prime), \(\tilde{c}_1\) is invertible modulo \(q\), so \(As' \equiv b \pmod q\).
+\end{proof}
+
+\section*{Zero-Knowledge and Rejection Sampling}
+
+Unlike group-based Schnorr, the naive protocol in \Cref{ex:lwe-schnorr} is \emph{not} zero-knowledge.
+Suppose \(\|s\|_\infty \le \beta\), \(|c|_q \le \tau\), and \(y\) is sampled from \([-\gamma, \gamma]^n\).
+If the verifier observes a coordinate \(z_i = y_i + c s_i = \gamma + \tau\beta\), the only way this extreme value can occur is if \(y_i = \gamma\), \(|c| = \tau\), and \(s_i = \pm\beta\); because the verifier knows \(c\), it immediately learns the sign of \(s_i\) and thus the exact coordinate \(s_i\).
+More generally, because \(z_i = y_i + c s_i\) shifts the interval \([-\gamma, \gamma]\) by \(c s_i\), the distribution of \(z\) depends on \(cs\) and leaks information about the secret \(s\).
+
+To eliminate this leakage, we sample \(y \xleftarrow{\$} [-\gamma, \gamma]^n\) uniformly and restrict accepted responses to the interior interval \([-\gamma + \tau\beta, \, \gamma - \tau\beta]^n\), a technique known as \emph{rejection sampling}.
+The key observation is that for any fixed \(c \in [-\tau, \tau]\) and \(s_i \in [-\beta, \beta]\), we have \(|c s_i| \le \tau\beta\).
+Hence, for every target value \(z_i \in [-\gamma + \tau\beta, \, \gamma - \tau\beta]\), the shifted value \(y_i = z_i - c s_i\) lies in \([-\gamma, \gamma]\), so there is a unique \(y_i \in [-\gamma, \gamma]\) producing \(z_i\).
+Because \(y_i\) is uniform on \([-\gamma, \gamma]\), every \(z_i\) in this interior range occurs with the same probability \(\frac{1}{2\gamma + 1}\), completely independent of \(c\) and \(s_i\).
+
+\begin{example}[Schnorr Lattice ZKP with Rejection Sampling]\label{ex:lwe-schnorr-rej}
+    Fix \(A \in \mathbb{Z}_q^{m \times n}\) (\(n > m\)) and bounds \(\beta, \tau, \gamma\) with \(\gamma > \tau\beta\).
+    The prover knows \((A, b = As \pmod q, s)\) with \(\|s\|_\infty \le \beta\), while the verifier knows \((A, b)\).
+    They interact as follows:
+    \begin{enumerate}
+        \item The prover samples \(y \xleftarrow{\$} [-\gamma, \gamma]^n\) uniformly at random, computes \(W = Ay \pmod q\), and sends \(W\) to the verifier.
+        \item The verifier samples \(c \xleftarrow{\$} [-\tau, \tau]\) uniformly at random and sends \(c\) to the prover.
+        \item The prover computes \(z = y + cs\). If \(\|z\|_\infty > \gamma - \tau\beta\), the prover aborts and sets \(z \gets \bot\). The prover sends \(z\) to the verifier.
+        \item The verifier accepts if and only if \(z \neq \bot\), \(\|z\|_\infty \le \gamma - \tau\beta\), and \(Az \equiv W + cb \pmod q\).
+    \end{enumerate}
+\end{example}
+
+Because an honest prover aborts whenever \(\|z\|_\infty > \gamma - \tau\beta\), correctness is now \emph{probabilistic}.
+Fix \(c \in [-\tau, \tau]\) and \(s\) with \(\|s\|_\infty \le \beta\).
+In each coordinate \(i\), the condition \(|y_i + c s_i| \le \gamma - \tau\beta\) holds for precisely the \(2(\gamma - \tau\beta) + 1\) integers \(y_i \in [-\gamma + \tau\beta - c s_i, \, \gamma - \tau\beta - c s_i]\), all of which lie inside \([-\gamma, \gamma]\) since \(|c s_i| \le \tau\beta\).
+Since \(y_i\) is uniform on \([-\gamma, \gamma]\), each coordinate passes with probability
+\[
+    \Pr\bigl[|z_i| \le \gamma - \tau\beta\bigr] = \frac{2(\gamma - \tau\beta) + 1}{2\gamma + 1} = 1 - \frac{2\tau\beta}{2\gamma + 1}.
+\]
+By independence across all \(n\) coordinates and Bernoulli's inequality, the probability that an honest execution does not abort is
+\[
+    \Pr\bigl[\|z\|_\infty \le \gamma - \tau\beta\bigr]
+    = \left(\frac{2(\gamma - \tau\beta) + 1}{2\gamma + 1}\right)^n
+    = \left(1 - \frac{2\tau\beta}{2\gamma + 1}\right)^n
+    \ge 1 - n \frac{2\tau\beta}{2\gamma + 1}.
+\]
+Achieving a reasonable acceptance probability therefore requires \(\tau\beta \ll \gamma / n\) (i.e., \(\gamma \gtrsim n \tau\beta\)).
+Note the tension with \Cref{fig:lwe-sis-tradeoff} and \Cref{prop:lwe-schnorr-ks}: making \(\gamma\) larger improves correctness, but also enlarges the SIS extraction norm bound \(8\tau(\gamma - \tau\beta)\), pushing SIS toward the easier regime.
+
+\begin{proposition}\label{prop:lwe-schnorr-hvzk}
+    Accepting transcripts of \Cref{ex:lwe-schnorr-rej} are honest-verifier zero-knowledge.
+\end{proposition}
+
+\begin{proof}
+    As shown above, for any fixed \(c \in [-\tau, \tau]\), the acceptance probability \(\Pr[\|y + cs\|_\infty \le \gamma - \tau\beta \mid c] = \bigl(\frac{2(\gamma - \tau\beta) + 1}{2\gamma + 1}\bigr)^n\) does not depend on \(c\).
+    By Bayes' rule, conditioned on acceptance, \(c\) remains uniformly distributed on \([-\tau, \tau]\).
+    Moreover, for any \(\tilde{c} \in [-\tau, \tau]\) and \(\tilde{z} \in [-\gamma + \tau\beta, \, \gamma - \tau\beta]^n\), there is a unique \(y = \tilde{z} - \tilde{c}s \in [-\gamma, \gamma]^n\) yielding \(z = \tilde{z}\), so
+    \[
+        \Pr\bigl[z = \tilde{z} \mid c = \tilde{c}, \, \text{accept}\bigr]
+        = \frac{(2\gamma + 1)^{-n}}{\bigl(\frac{2(\gamma - \tau\beta) + 1}{2\gamma + 1}\bigr)^n}
+        = \frac{1}{\bigl(2(\gamma - \tau\beta) + 1\bigr)^n}.
+    \]
+    Hence, conditioned on acceptance, \((c, z)\) is uniform on \([-\tau, \tau] \times [-\gamma + \tau\beta, \, \gamma - \tau\beta]^n\) independently of \(s\), and \(W\) is uniquely determined by \(W \equiv Az - cb \pmod q\).
+
+    A PPT simulator \(\mathcal{S}\) given only \((A, b)\) therefore samples \(c \xleftarrow{\$} [-\tau, \tau]\) and \(z \xleftarrow{\$} [-\gamma + \tau\beta, \, \gamma - \tau\beta]^n\) uniformly at random, computes \(W \gets Az - cb \pmod q\), and outputs \((W, c, z)\).
+    Its output distribution is identical to that of an accepting transcript between an honest prover and verifier.
+\end{proof}
+
+When compiled via the Fiat--Shamir transform into a non-interactive proof or signature scheme (as in Dilithium), the prover simply restarts with a fresh \(y\) whenever \(\|z\|_\infty > \gamma - \tau\beta\) and outputs only the final accepting transcript, so aborted attempts are never seen by the verifier.

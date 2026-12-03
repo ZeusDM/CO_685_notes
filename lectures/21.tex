@@ -1,0 +1,250 @@
+\lecture{21}{2026-11-26}{Zero-Knowledge Proofs of Knowledge, Fiat--Shamir, and Digital Signatures}
+
+In Lecture~20, we studied Schnorr's protocol as a zero-knowledge proof for the language
+\[
+    L = \{Q \in G : Q = xP \text{ for some } x \in \mathbb{Z}\},
+\]
+where \(P \in G\) has prime order \(q\).
+However, proving merely that a discrete logarithm \(x\) \emph{exists} is often trivial.
+For example, if \(E\) is a prime-order elliptic curve and \(P \in E\) is non-trivial, then \(P\) generates \(E\), so every point \(Q \in E\) satisfies \(Q = xP\) for some \(x\); the verifier can check this alone by verifying that \(E\) has prime order and that \(P, Q \in E\), with no interaction required.
+
+What we actually want in cryptography is a \emph{zero-knowledge proof of knowledge} (ZKPoK): a protocol in which the prover convinces the verifier not merely that a witness \(x\) exists, but that the prover \emph{knows} \(x\).
+To formalize this stronger soundness requirement, we ask that any prover capable of convincing the verifier can be used to extract the witness.
+
+\begin{definition}[Knowledge-Soundness]\label{def:knowledge-soundness}
+    A zero-knowledge proof of knowledge is \emph{knowledge-sound} if for any algorithm \(\mathcal{A}\) that can convince a verifier, there exists a PPT \emph{extractor} \(\mathcal{E}\) (given black-box and rewinding access to \(\mathcal{A}\)) that outputs a valid witness.
+\end{definition}
+
+Schnorr's protocol is a prototypical example of a \emph{\(\Sigma\)-protocol}: a three-round protocol of the form (commitment \(W\), challenge \(c\), response \(z\)).
+A \(\Sigma\)-protocol is called \emph{special-sound} if any two accepting transcripts \((W, c, z)\) and \((W, c', z')\) sharing the same commitment \(W\) with \(c \neq c'\) allow efficient recovery of the witness.
+This property directly implies knowledge-soundness.
+
+\begin{proposition}\label{prop:schnorr-knowledge-sound}
+    Schnorr's protocol is knowledge-sound.
+\end{proposition}
+
+\begin{proof}
+    Given a prover \(\mathcal{A}\) that convinces the verifier for \((P, Q)\) (with \(\operatorname{ord}(Q) = q\)), we construct an extractor \(\mathcal{E}\) as follows:
+    \begin{enumerate}
+        \item Run \(\mathcal{A}\) until it outputs a commitment \(W\).
+        \item Sample a random challenge \(c \xleftarrow{\$} \mathbb{Z}_q\), send it to \(\mathcal{A}\), and receive a response \(z\).
+        \item Rewind \(\mathcal{A}\) to the state right after it output \(W\), sample a fresh challenge \(c' \xleftarrow{\$} \mathbb{Z}_q\) with \(c' \neq c\), send \(c'\) to \(\mathcal{A}\), and receive a response \(z'\).
+        \item Output \(x \gets (z - z')(c - c')^{-1} \bmod q\).
+    \end{enumerate}
+    If both transcripts \((W, c, z)\) and \((W, c', z')\) are accepting, then
+    \[
+        zP = W + cQ \quad\text{and}\quad z'P = W + c'Q.
+    \]
+    Subtracting the two equations yields \((z - z')P = (c - c')Q\).
+    Since \(c \neq c'\) and \(q\) is prime, \(c - c'\) is invertible modulo \(q\); using \(\operatorname{ord}(Q) = q\), we obtain
+    \[
+        xP = (c - c')^{-1}(z - z')P = (c - c')^{-1}(c - c')Q = Q,
+    \]
+    so \(\mathcal{E}\) successfully extracts the witness \(x\).
+\end{proof}
+
+\section*{The Fiat--Shamir Transform}
+
+The \emph{Fiat--Shamir transform} compiles a three-round interactive zero-knowledge proof into a \emph{non-interactive} zero-knowledge proof (NIZK) by replacing the verifier's random challenge with the output of a hash function \(H\) (modeled as a random oracle) evaluated on the commitment concatenated with all public data.
+For this transformation to preserve security, the underlying interactive protocol must be honest-verifier zero-knowledge (HVZK) and \emph{public coin}, meaning the verifier's messages consist solely of public randomness (so no secret coins are needed to generate the challenge).
+
+Applying the Fiat--Shamir transform to Schnorr's protocol gives the following non-interactive proof system.
+
+\begin{definition}[Non-Interactive Schnorr Proof]\label{def:fs-schnorr}
+    Let \(G\) be a group, \(P \in G\) a point of prime order \(q\), and \(H \colon \{0, 1\}^* \to \mathbb{Z}_q\) a hash function.
+    For public input \(Q = xP\), the prover and verifier are defined by:
+    \begin{algorithmic}[1]
+        \Procedure{$\mathsf{Prover}$}{$x, Q$}
+            \State Sample \(y \xleftarrow{\$} \mathbb{Z}_q\)
+            \State \(W \gets yP\)
+            \State \(c \gets H(W \parallel G \parallel P \parallel Q \parallel q)\)
+            \State \(z \gets y + cx \pmod q\)
+            \State \Return \((W, c, z)\)
+        \EndProcedure
+        \Statex
+        \Procedure{$\mathsf{Verifier}$}{$Q, (W, c, z)$}
+            \If{\(zP = W + cQ\) \textbf{and} \(c = H(W \parallel G \parallel P \parallel Q \parallel q)\)}
+                \State \Return \(1\)
+            \Else
+                \State \Return \(0\)
+            \EndIf
+        \EndProcedure
+    \end{algorithmic}
+\end{definition}
+
+In the random oracle model, \(c = H(W \parallel G \parallel P \parallel Q \parallel q)\) is uniformly random in \(\mathbb{Z}_q\), simulating an honest verifier's challenge.
+Critically, all public parameters \((G, P, Q, q)\) must be included in the hash alongside the commitment \(W\) so that a proof cannot be replayed or reinterpreted under different parameters.
+
+Proving knowledge-soundness in the non-interactive setting is subtler than in \Cref{prop:schnorr-knowledge-sound}.
+A naive extractor might run \(\mathcal{A}\) until it queries \(H(W \parallel G \parallel P \parallel Q \parallel q)\), reply with \(c\), receive \(z\), rewind to that query, and reply with \(c' \neq c\).
+However, a malicious prover can generate many commitments \(W_1, \dots, W_{Q_{\mathsf{RO}}}\) and query \(H\) on all of them before choosing which \(W_i\) to use in its final proof.
+Rewinding to the matching query introduces a loss in the extraction probability.
+
+\begin{proposition}\label{prop:fiat-shamir-ks}
+    Suppose \(\mathcal{A}\) is an algorithm that, for fixed \((P, Q)\), outputs a valid Fiat--Shamir Schnorr proof with probability \(p\) in the random oracle model, making at most \(Q_{\mathsf{RO}}\) queries to \(H\).
+    Then there exists a PPT extractor \(\mathcal{E}\) that computes \(x = \operatorname{DLOG}(P, Q)\) with probability at least
+    \[
+        \frac{1}{Q_{\mathsf{RO}}}\left(p - \frac{1}{q}\right)^2 \ge \frac{p}{Q_{\mathsf{RO}}}\left(p - \frac{2}{q}\right)
+    \]
+    (up to the negligible probability at most \(1/q\) that the rewound challenge collides with the original challenge).
+\end{proposition}
+
+\begin{proof}
+    The extractor \(\mathcal{E}\) runs \(\mathcal{A}\) while simulating the random oracle \(H\) via lazy sampling, returning uniform values \(c_1, \dots, c_{Q_{\mathsf{RO}}} \xleftarrow{\$} \mathbb{Z}_q\) on distinct queries.
+    Let \(O\) denote the event that \(\mathcal{A}\) outputs a proof \((W, c, z)\) in which \(c\) was returned by the random oracle on a query of the form \((W \parallel G \parallel P \parallel Q \parallel q)\).
+    If \(O\) does not occur, then \(H(W \parallel G \parallel P \parallel Q \parallel q)\) is independent of \(\mathcal{A}\)'s view, so \(\mathcal{A}\) succeeds with probability at most \(1/q\).
+    Hence
+    \begin{align*}
+        p = \Pr[\mathcal{A}\text{ wins}]
+        &= \Pr[\mathcal{A}\text{ wins} \land O] + \underbrace{\Pr[\mathcal{A}\text{ wins} \mid \neg O]}_{\le 1/q} \underbrace{\Pr[\neg O]}_{\le 1} \\
+        &\le \Pr[\mathcal{A}\text{ wins} \land O] + \frac{1}{q},
+    \end{align*}
+    and therefore \(\Pr[\mathcal{A}\text{ wins} \land O] \ge p - \frac{1}{q}\).
+
+    If \(\mathcal{A}\) wins and \(O\) occurs, then its proof matches some \(i\)-th random oracle query \(1 \le i \le Q_{\mathsf{RO}}\).
+    In that case, \(\mathcal{E}\) rewinds \(\mathcal{A}\) (with the same internal randomness and the same first \(i - 1\) oracle responses \(c_1, \dots, c_{i-1}\)) back to the \(i\)-th query, answers the \(i\)-th and all subsequent queries with fresh uniform values \(c_i', \dots, c_{Q_{\mathsf{RO}}}' \xleftarrow{\$} \mathbb{Z}_q\), and obtains a second output.
+    If \(\mathcal{A}\) again outputs a valid proof \((W, c', z')\) matching the \(i\)-th query (with \(c' \neq c\)), then \(\mathcal{E}\) extracts \(x = (z - z')(c - c')^{-1} \bmod q\) as in \Cref{prop:schnorr-knowledge-sound}.
+
+    Let \(E_i\) be the event that \(\mathcal{A}\) wins, \(O\) holds, and its proof matches query \(i\).
+    By the law of total probability over the first \(i - 1\) oracle outputs,
+    \[
+        \Pr[E_i] = \sum_{c_1, \dots, c_{i-1} \in \mathbb{Z}_q^{i-1}} \Pr[E_i \mid c_1, \dots, c_{i-1}] \cdot \frac{1}{q^{i-1}}.
+    \]
+    Conditioned on \(c_1, \dots, c_{i-1}\), the first run and the rewound run are independent and identically distributed, so the probability that both runs satisfy \(E_i\) is
+    \[
+        \Pr[\mathcal{E}\text{ wins on query } i]
+        = \sum_{c_1, \dots, c_{i-1} \in \mathbb{Z}_q^{i-1}} \Pr[E_i \mid c_1, \dots, c_{i-1}]^2 \cdot \frac{1}{q^{i-1}}.
+    \]
+    Applying the Cauchy--Schwarz inequality \(\sum_{k=1}^N x_k^2 \ge \frac{1}{N}\bigl(\sum_{k=1}^N x_k\bigr)^2\) with \(N = q^{i-1}\) gives
+    \[
+        \Pr[\mathcal{E}\text{ wins on query } i]
+        \ge \frac{1}{q^{i-1}} \left(\sum_{c_1, \dots, c_{i-1} \in \mathbb{Z}_q^{i-1}} \Pr[E_i \mid c_1, \dots, c_{i-1}]\right)^2 \frac{1}{q^{i-1}}
+        = \Pr[E_i]^2.
+    \]
+    Summing over \(i = 1, \dots, Q_{\mathsf{RO}}\) and applying Cauchy--Schwarz once more with \(N = Q_{\mathsf{RO}}\), we obtain
+    \begin{align*}
+        \Pr[\mathcal{E}\text{ wins}]
+        = \sum_{i=1}^{Q_{\mathsf{RO}}} \Pr[\mathcal{E}\text{ wins on query } i]
+        &\ge \sum_{i=1}^{Q_{\mathsf{RO}}} \Pr[E_i]^2 \\
+        &\ge \frac{1}{Q_{\mathsf{RO}}} \left(\sum_{i=1}^{Q_{\mathsf{RO}}} \Pr[E_i]\right)^2 \\
+        &= \frac{1}{Q_{\mathsf{RO}}} \Pr[\mathcal{A}\text{ wins} \land O]^2 \\
+        &\ge \frac{1}{Q_{\mathsf{RO}}}\left(p - \frac{1}{q}\right)^2
+        \ge \frac{p}{Q_{\mathsf{RO}}}\left(p - \frac{2}{q}\right). \qedhere
+    \end{align*}
+\end{proof}
+
+\begin{remark}[Tightness Gaps]
+    Asymptotically, \Cref{prop:fiat-shamir-ks} shows that if \(p\) is non-negligible and \(Q_{\mathsf{RO}} = \operatorname{poly}(\lambda)\), then \(\mathcal{E}\) solves \(\mathsf{DLOG}\) with non-negligible probability.
+    Concretely, however, the reduction is quite loose: losing a factor of \(p / Q_{\mathsf{RO}}\) creates a \emph{tightness gap} between the proven lower bound and the assumed concrete hardness of \(\mathsf{DLOG}\) (for instance, on Curve25519).
+    Sometimes a tightness gap is merely an artifact of the proof technique; in other cases---such as certain multi-round post-quantum protocols---a large tightness gap corresponds to an actual attack.
+\end{remark}
+
+\section*{Digital Signatures}
+
+Even when Alice and Bob communicate using an IND-CCA secure public-key encryption scheme, encryption alone does not provide authentication: an active man-in-the-middle Eve can intercept Alice's public key \(\mathsf{pk}_A\), send Bob her own public key \(\mathsf{pk}_E\), decrypt Bob's ciphertext with \(\mathsf{sk}_E\), and re-encrypt the message under \(\mathsf{pk}_A\) without either party noticing.
+Digital signatures address this problem by allowing a signer holding a secret key to bind messages (such as ephemeral public keys or ciphertexts) to their public verification key.
+
+\begin{definition}[Digital Signature Scheme]\label{def:digital-signature}
+    A \emph{digital signature scheme} consists of three PPT algorithms \((\mathsf{KeyGen}, \mathsf{Sign}, \mathsf{Ver})\):
+    \begin{align*}
+        \mathsf{KeyGen}(1^\lambda) &\to (\mathsf{pk}, \mathsf{sk}), \\
+        \mathsf{Sign}(\mathsf{sk}, m) &\to \sigma, \\
+        \mathsf{Ver}(\mathsf{pk}, m, \sigma) &\to \{0, 1\}.
+    \end{align*}
+    The scheme is \emph{correct} if \(\mathsf{Ver}(\mathsf{pk}, m, \sigma) = 1\) for all messages \(m\), all key pairs \((\mathsf{pk}, \mathsf{sk}) \gets \mathsf{KeyGen}(1^\lambda)\), and all \(\sigma \gets \mathsf{Sign}(\mathsf{sk}, m)\).
+\end{definition}
+
+The standard security notion for digital signatures requires that even after seeing valid signatures on messages of its own choosing, an adversary cannot produce a valid signature on any new message.
+
+\begin{definition}[EUF-CMA Security]\label{def:euf-cma}
+    In the \emph{existential unforgeability under chosen-message attack} (EUF-CMA) security game, an adversary \(\mathcal{A}\) plays against a challenger:
+    \begin{enumerate}
+        \item The challenger generates \((\mathsf{pk}, \mathsf{sk}) \gets \mathsf{KeyGen}()\), initializes an empty query set \(\mathcal{Q} \gets \emptyset\), and sends \(\mathsf{pk}\) to \(\mathcal{A}\).
+        \item The adversary may adaptively submit messages \(m\) to a signing oracle \(\mathcal{O}_{\mathsf{Sign}}\); for each query, the challenger computes \(\sigma \gets \mathsf{Sign}(\mathsf{sk}, m)\), adds \(m\) to \(\mathcal{Q}\), and returns \(\sigma\).
+        \item Eventually, \(\mathcal{A}\) outputs a message--signature pair \((m^*, \sigma^*)\).
+    \end{enumerate}
+    The adversary \(\mathcal{A}\) wins if \(\mathsf{Ver}(\mathsf{pk}, m^*, \sigma^*) = 1\) and \(m^* \notin \mathcal{Q}\).
+    A digital signature scheme is \emph{EUF-CMA secure} if \(\Pr[\mathcal{A}\text{ wins}] \le \operatorname{negl}(\lambda)\) for every PPT adversary \(\mathcal{A}\).
+\end{definition}
+
+We obtain a digital signature scheme directly from the Fiat--Shamir transform of Schnorr's ZKPoK by including the message \(m\) in the hash input: a signature is a non-interactive proof of knowledge of the secret key bound to \(m\).
+
+\begin{definition}[Schnorr Signature Scheme]\label{def:schnorr-sig}
+    Let \(G\) be a group, \(P \in G\) a point of prime order \(q\), and \(H \colon \{0, 1\}^* \to \mathbb{Z}_q\) a hash function.
+    The \emph{Schnorr signature scheme} is defined as follows:
+    \begin{algorithmic}[1]
+        \Procedure{$\mathsf{KeyGen}$}{}
+            \State Sample \(x \xleftarrow{\$} \mathbb{Z}_q\)
+            \State \(Q \gets xP\)
+            \State \Return \((\mathsf{pk} \gets Q, \; \mathsf{sk} \gets x)\)
+        \EndProcedure
+        \Statex
+        \Procedure{$\mathsf{Sign}$}{$x, m$}
+            \State Sample \(y \xleftarrow{\$} \mathbb{Z}_q\)
+            \State \(W \gets yP\)
+            \State \(c \gets H(W \parallel G \parallel P \parallel Q \parallel q \parallel m)\)
+            \State \(z \gets y + cx \pmod q\)
+            \State \Return \(\sigma \gets (c, z)\)
+        \EndProcedure
+        \Statex
+        \Procedure{$\mathsf{Ver}$}{$Q, m, \sigma = (c, z)$}
+            \State \(W' \gets zP - cQ\)
+            \If{\(H(W' \parallel G \parallel P \parallel Q \parallel q \parallel m) = c\)}
+                \State \Return \(1\)
+            \Else
+                \State \Return \(0\)
+            \EndIf
+        \EndProcedure
+    \end{algorithmic}
+\end{definition}
+
+Correctness follows immediately because
+\[
+    W' = zP - cQ = (y + cx)P - c(xP) = yP = W,
+\]
+so the recomputed hash equals \(c\).
+Notice also that the signature transmits \((c, z)\) rather than \((W, z)\): representing a group element \(W \in G\) requires at least \(\log_2 |G|\) bits (and often far more in groups such as \(\mathbb{Z}_p^\times\)), whereas \(c, z \in \mathbb{Z}_q\) each require only \(\log_2 q\) bits.
+
+\begin{theorem}\label{thm:schnorr-euf-cma}
+    If \(\mathsf{DLOG}\) is hard in \(\langle P \rangle\), then the Schnorr signature scheme is EUF-CMA secure in the random oracle model.
+\end{theorem}
+
+\begin{proof}
+    Assume \(\mathcal{A}\) is a PPT EUF-CMA adversary that wins with probability \(p\), making at most \(Q_{\mathsf{RO}}\) queries to the random oracle \(H\) and at most \(Q_{\mathsf{sign}}\) queries to the signing oracle \(\mathcal{O}_{\mathsf{Sign}}\).
+    We construct a PPT algorithm \(\mathcal{B}\) that solves a given \(\mathsf{DLOG}\) challenge \((P, Q)\) as follows.
+
+    \(\mathcal{B}\) sets \(\mathsf{pk} \gets Q\) and runs \(\mathcal{A}(\mathsf{pk})\), simulating \(H\) via lazy sampling.
+    To answer a signing query on a message \(m\) without knowing \(x\), \(\mathcal{B}\) uses the HVZK simulator from Lecture~20 and programs the random oracle:
+    \begin{enumerate}
+        \item Sample \(c, z \xleftarrow{\$} \mathbb{Z}_q\) uniformly at random and set \(W \gets zP - cQ\).
+        \item Program \(H(W \parallel G \parallel P \parallel Q \parallel q \parallel m) \gets c\). If this input has already been assigned an output in the random oracle table (a \emph{query collision}), \(\mathcal{B}\) aborts.
+        \item Otherwise, return \(\sigma = (c, z)\) to \(\mathcal{A}\).
+    \end{enumerate}
+    Eventually, \(\mathcal{A}\) outputs a candidate forgery \((m^*, \sigma^* = (c^*, z^*))\), which determines \(W^* = z^*P - c^*Q\).
+    If \(c^*\) was not obtained as the random oracle output on \((W^* \parallel G \parallel P \parallel Q \parallel q \parallel m^*)\), \(\mathcal{B}\) aborts.
+    Otherwise, let \(i\) be the query at which \(\mathcal{A}\) queried this tuple.
+    \(\mathcal{B}\) rewinds \(\mathcal{A}\) back to query \(i\) and answers query \(i\) (and all subsequent queries) with fresh random outputs; if \(\mathcal{A}\) again outputs a valid forgery \((m', (c', z'))\) matching query \(i\) (so that \(W^* = z'P - c'Q\) with \(c' \neq c^*\)), \(\mathcal{B}\) outputs
+    \[
+        x = (z^* - z')(c^* - c')^{-1} \bmod q.
+    \]
+
+    As long as no query collision occurs, the simulated signatures are distributed identically to real signatures by the HVZK property of Schnorr's protocol.
+    In each signing query, \(W = zP - cQ\) is uniformly random in \(\langle P \rangle\) (which has size \(q\)), so it matches a previous random oracle query with probability at most \(Q_{\mathsf{RO}} / q\).
+    By the union bound over all \(Q_{\mathsf{sign}}\) signing queries, a query collision occurs with probability at most \(\frac{Q_{\mathsf{sign}} Q_{\mathsf{RO}}}{q}\).
+    Hence
+    \[
+        \Pr[\mathcal{A}\text{ wins and no query collision}]
+        \ge \Pr[\mathcal{A}\text{ wins}] - \frac{Q_{\mathsf{sign}} Q_{\mathsf{RO}}}{q}.
+    \]
+    As in \Cref{prop:fiat-shamir-ks}, if \(\mathcal{A}\) wins without querying \(H\) on \((W^* \parallel G \parallel P \parallel Q \parallel q \parallel m^*)\), it succeeds with probability at most \(1/q\), giving
+    \begin{multline*}
+        \Pr[\mathcal{A}\text{ wins, no query collision, and } c^* \text{ is an RO output}] \\
+        \ge \Pr[\mathcal{A}\text{ wins}] - \frac{Q_{\mathsf{sign}} Q_{\mathsf{RO}}}{q} - \frac{1}{q}.
+    \end{multline*}
+    Applying the same rewinding and Cauchy--Schwarz analysis as in \Cref{prop:fiat-shamir-ks} over the \(Q_{\mathsf{RO}}\) queries yields
+    \[
+        \Pr[\mathcal{B}\text{ wins}]
+        \ge \frac{1}{Q_{\mathsf{RO}}} \left( \Pr[\mathcal{A}\text{ wins}] - \frac{Q_{\mathsf{sign}} Q_{\mathsf{RO}}}{q} - \frac{1}{q} \right)^2.
+    \]
+    Since \(Q_{\mathsf{RO}}\) and \(Q_{\mathsf{sign}}\) are polynomial in \(\lambda\) and \(1/q\) is negligible, if \(\Pr[\mathcal{A}\text{ wins}]\) is non-negligible, then \(\Pr[\mathcal{B}\text{ wins}]\) is also non-negligible, contradicting the hardness of \(\mathsf{DLOG}\) in \(\langle P \rangle\).
+\end{proof}

@@ -98,6 +98,9 @@
     \makebox[\toc@datew][l]{\normalfont\small\textcolor{black!55}{\DTMdate{#2}}}\hspace{1.2em}%
     \parbox[t]{\toc@titlew}{\hyphenpenalty\@M\exhyphenpenalty\@M\raggedright\textsf{\textbf{#3}}}%
 }
+\BeforeTOCHead[toc]{%
+    \RedeclareSectionCommand[beforeskip=0pt, afterskip=1.4\baselineskip]{chapter}%
+}
 \BeforeStartingTOC[toc]{%
     \DTMlangsetup[en-CA]{abbr=true,showyear=false}%
     \parfillskip\z@ \interlinepenalty\@M
@@ -155,10 +158,11 @@ taught by Sam Jaques at the University of Waterloo in the Fall 2026 term.
 Any errors, inaccuracies, or misinterpretations are my own.
 Use these notes at your own discretion,
 and please feel free to point out any corrections that may be needed.
+Gemini models were used to generate, format and edit these notes.
 
 Here's the course description from the outline, by Sam Jaques:
 \begin{quote}
-    An in-depth study of public-key cryptography, including: number-theoretic problems - prime generation, integer factorization, discrete logarithms; public-key encryption; digital signatures; key establishment; elliptic curve cryptography; post-quantum cryptography; and security proofs.
+    An in-depth study of public-key cryptography, including: number-theoretic problems: prime generation, integer factorization, discrete logarithms; public-key encryption; digital signatures; key establishment; elliptic curve cryptography; post-quantum cryptography; and security proofs.
 \end{quote}
 
 The tentative class plan is to cover:
@@ -190,7 +194,7 @@ The tentative class plan is to cover:
     \end{itemize}
 \end{itemize}
 
-The references for the course are the following textbooks and resources:
+The references for the course are 
 \cite{HoffsteinPipherSilverman2014},
 \cite{BonehShoup2023},
 \cite{JaquesNotes}.

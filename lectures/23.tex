@@ -1,0 +1,151 @@
+\lecture{23}{2026-12-03}{Ring-Based Zero-Knowledge Proofs, Dilithium, and RSA}
+
+At the end of Lecture~22, the lattice Schnorr ZKP with rejection sampling (\Cref{ex:lwe-schnorr-rej}) achieved honest-verifier zero-knowledge, but still suffered from a soundness problem.
+Recall that probabilistic correctness requires \(\tau \beta \ll \gamma / n\), while keeping SIS hard limits how large \(\gamma\) can be; together, these force the scalar challenge bound \(\tau\) to be small.
+Consequently, the challenge set \([-\tau, \tau]\) has size only \(2\tau + 1\), which is far too small for negligible soundness error---a cheating prover can guess \(c\) in advance with non-negligible probability at least \(\frac{1}{2\tau + 1}\).
+
+A direct way to amplify soundness is \(\lambda\)-fold parallel repetition of the scalar protocol over \(\mathbb{Z}_q\).
+In this parallel lattice Schnorr ZKP, the prover (knowing \(A \in \mathbb{Z}_q^{m \times n}\) and \(s\) with \(b \equiv As \pmod q\) and \(\|s\|_\infty \le \beta\)) samples \(y_1, \dots, y_\lambda \xleftarrow{\$} [-\gamma, \gamma]^n\) and sends \(\{W_i\}_{i=1}^\lambda\) with \(W_i \gets A y_i \pmod q\).
+The verifier responds with a vector of challenges \(c = (c_1, \dots, c_\lambda) \xleftarrow{\$} [-\tau, \tau]^\lambda \subseteq \mathbb{Z}_q^\lambda\), and for each \(i = 1, \dots, \lambda\) the prover computes \(z_i \gets y_i + c_i s\), setting \(z_i \gets \bot\) if \(\|z_i\|_\infty > \gamma - \tau\beta\).
+The verifier checks that for all \(i\), both \(\|z_i\|_\infty \le \gamma - \tau\beta\) and \(A z_i \equiv W_i + c_i b \pmod q\) hold.
+While parallel repetition expands the challenge space to \((2\tau + 1)^\lambda\), it increases communication by a factor of \(\lambda\) and shrinks the overall acceptance probability unless \(\gamma\) is also scaled up by \(\lambda\).
+
+\section*{Zero-Knowledge Proofs over Polynomial Rings}
+
+To obtain an exponentially large challenge space in a single round without parallel repetition, we lift the protocol from \(\mathbb{Z}_q\) to a polynomial ring
+\[
+    R = \mathbb{Z}_q[x] / (x^d + 1),
+\]
+taking \(A \in R^{m \times n}\) (\(n > m\)), secret \(s \in R^n\), and public vector \(b = As \in R^m\).
+For a vector \(s \in R^n\), we write \(\|s\|_\infty\) for the maximum of \(|s_{j,k}|_q\) taken over all coefficients \(k \in \{0, \dots, d-1\}\) in all components \(j \in \{1, \dots, n\}\).
+Sampling integer vectors in \([-\gamma, \gamma]^{nd}\) naturally specifies elements of \(R^n\) coefficient by coefficient.
+
+\begin{example}[Ring ZKP]\label{ex:ring-zkp}
+    Fix \(R = \mathbb{Z}_q[x] / (x^d + 1)\), a matrix \(A \in R^{m \times n}\) with \(n > m\), and bounds \(\beta, \tau, \gamma\).
+    The prover knows \((A, b = As, s)\) with \(\|s\|_\infty \le \beta\), while the verifier knows \((A, b)\).
+    They interact as follows:
+    \begin{enumerate}
+        \item The prover samples \(y \xleftarrow{\$} [-\gamma, \gamma]^{nd}\) (viewed as a vector in \(R^n\) by coefficients), computes \(W \gets Ay \in R^m\), and sends \(W\) to the verifier.
+        \item The verifier samples a challenge polynomial
+        \[
+            c \xleftarrow{\$} \bigl\{\, f \in R : f \text{ has exactly } \tau \text{ non-zero coefficients, all in } \{\pm 1\} \,\bigr\}
+        \]
+        and sends \(c\) to the prover.
+        \item The prover computes \(z \gets y + cs \in R^n\). If \(\|z\|_\infty > \gamma - \tau\beta\), the prover sets \(z \gets \bot\). The prover sends \(z\) to the verifier.
+        \item The verifier accepts if and only if \(z \neq \bot\), \(\|z\|_\infty \le \gamma - \tau\beta\), and \(Az = W + cb\).
+    \end{enumerate}
+\end{example}
+
+Notice that the challenge set in \Cref{ex:ring-zkp} has size \(\binom{d}{\tau} 2^\tau\), which is already exponential in \(\tau\) (and can easily exceed \(2^\lambda\)) while using only a single commitment \(W\) and response \(z\).
+
+To verify correctness, we check both conditions tested by the verifier when the prover does not abort.
+First, we claim that \(\|cs\|_\infty \le \tau\beta\).
+Recall that multiplication by \(c \in R\) acts linearly on the \(d\) coefficients of each component of \(s \in R^n\) as multiplication by a \(d \times d\) negacyclic matrix whose entries lie in \(\{-1, 0, 1\}\), with every row containing exactly \(\tau\) non-zero values.
+Hence, each coefficient of \(cs\) is a sum of \(\pm s_{j,k}\) over exactly \(\tau\) coefficients of \(s\), and since each \(|s_{j,k}| \le \beta\), we obtain \(\|cs\|_\infty \le \tau\beta\).
+Just as in \Cref{ex:lwe-schnorr-rej}, whenever \(z = y + cs\) is not aborted by the prover, it automatically satisfies \(\|z\|_\infty \le \gamma - \tau\beta\).
+Second, because \(c \in R\) acts as a scalar over the commutative ring \(R\) and therefore commutes with \(A \in R^{m \times n}\), linearity yields
+\[
+    Az = A(y + cs) = Ay + Acs = W + cAs = W + cb,
+\]
+so both verification checks pass whenever no abort occurs.
+
+For soundness, suppose an extractor \(\mathcal{E}\) obtains two accepting transcripts \((W, c, z)\) and \((W, c', z')\) with the same commitment \(W\) and distinct challenges \(c \neq c'\).
+Subtracting the two verification equations \(Az = W + cb\) and \(Az' = W + c'b\) gives \(A(z - z') = (c - c')b\).
+Setting \(\tilde{c} = c - c' \in R\) and assuming \(\tilde{c}\) is invertible in \(R\), the extractor can define
+\[
+    \tilde{s} = (c - c')^{-1}(z - z') \in R^n,
+\]
+which satisfies \(A\tilde{s} = b\) and \(\tilde{s}\tilde{c} = z - z'\).
+Although \(\tilde{s}\) itself is not guaranteed to have small norm, both \(\tilde{s}\tilde{c}\) and \(\tilde{c}\) remain short: since \(\|z\|_\infty, \|z'\|_\infty \le \gamma - \tau\beta\) and \(c, c'\) each have \(\tau\) non-zero coefficients in \(\{\pm 1\}\), we have
+\[
+    \|\tilde{s}\tilde{c}\|_\infty = \|z - z'\|_\infty \le 2(\gamma - \tau\beta)
+    \qquad\text{and}\qquad
+    \|\tilde{c}\|_1 \le 2\tau.
+\]
+
+\section*{Fiat--Shamir with Aborts}
+
+To turn the ring ZKP of \Cref{ex:ring-zkp} into a non-interactive digital signature scheme, we apply the Fiat--Shamir transform with aborts: instead of outputting \(\bot\) when \(\|z\|_\infty > \gamma - \tau\beta\), the signer simply discards the failed attempt and restarts with a fresh \(y\).
+Because aborted iterations are never output, the verifier never sees rejected attempts, yielding a simplified Dilithium-like signature scheme.
+
+\begin{definition}[Dilithium Signature Scheme]\label{def:dilithium-sig}
+    Let \(R = \mathbb{Z}_q[x]/(x^d + 1)\), fix matrix dimensions \(m, n\) (\(n > m\)) and norm bounds \(\beta, \tau, \gamma\), and let \(H_c \colon \{0, 1\}^* \to R\) be a hash function whose outputs \(c \in R\) always have exactly \(\tau\) non-zero coefficients and satisfy \(\|c\|_\infty \le 1\).
+    The simplified \emph{Dilithium signature scheme} is defined as follows:
+    \begin{algorithmic}[1]
+        \Procedure{$\mathsf{KeyGen}$}{}
+            \State Sample \(s \xleftarrow{\$} [-\beta, \beta]^{nd}\) and \(A \xleftarrow{\$} R^{m \times n}\)
+            \State \(b \gets As\)
+            \State \Return \((\mathsf{pk} \gets (A, b), \; \mathsf{sk} \gets (A, s))\)
+        \EndProcedure
+        \Statex
+        \Procedure{$\mathsf{Sign}$}{$\mathsf{sk} = (A, s), m$}
+            \Repeat
+                \State Sample \(y \xleftarrow{\$} [-\gamma, \gamma]^{nd}\) and set \(W \gets Ay\)
+                \State \(c \gets H_c(W \parallel \mathsf{pk} \parallel m \parallel \mathsf{params})\)
+                \State \(z \gets y + cs\)
+            \Until{\(\|z\|_\infty \le \gamma - \tau\beta\)}
+            \State \Return \(\sigma \gets (c, z)\)
+        \EndProcedure
+        \Statex
+        \Procedure{$\mathsf{Verify}$}{$\mathsf{pk} = (A, b), m, \sigma = (c, z)$}
+            \State \(W \gets Az - cb\)
+            \If{\(c = H_c(W \parallel \mathsf{pk} \parallel m \parallel \mathsf{params})\) and \(\|z\|_\infty \le \gamma - \tau\beta\)}
+                \State \Return \(1\)
+            \Else
+                \State \Return \(0\)
+            \EndIf
+        \EndProcedure
+    \end{algorithmic}
+\end{definition}
+
+Just as in Schnorr signatures (\Cref{def:schnorr-sig}), \(\mathsf{Sign}\) could output \(\sigma = (W, c, z)\) and have \(\mathsf{Verify}\) check \(Az = W + cb\) directly, but \(W\) can be dropped from the signature for efficiency because the verifier deterministically reconstructs \(W \gets Az - cb\) from \((c, z)\) before checking the hash.
+
+Parameter choices in \Cref{def:dilithium-sig} must still protect against brute-force forgery attacks.
+Suppose we shrink the ring degree from the usual \((m, n) = (4, 5), d = 256\) to \((m, n) = (16, 20), d = 64\) (preserving the total vector dimensions \(md = 1024\) and \(nd = 1280\)) with \(\tau = 15\).
+Given only the public key \(\mathsf{pk} = (A, b)\) and a target message \(m\), an adversary can attempt to forge a signature by repeating the following steps:
+\begin{enumerate}
+    \item Sample \(z \xleftarrow{\$} [-\gamma + \tau\beta, \, \gamma - \tau\beta]^{nd}\).
+    \item Sample \(c \xleftarrow{\$} \{\, f \in R : f \text{ has } \tau \text{ non-zero coefficients and } \|f\|_\infty \le 1 \,\}\).
+    \item Set \(W \gets Az - cb\).
+\end{enumerate}
+The adversary repeats until \(H_c(W \parallel \mathsf{pk} \parallel m \parallel \mathsf{params}) = c\), at which point \((c, z)\) passes verification.
+Since \(H_c\) outputs one of \(\binom{d}{\tau} 2^\tau\) valid challenges uniformly (in the random oracle model), each trial succeeds with probability \(\binom{d}{\tau}^{-1} 2^{-\tau}\), requiring roughly \(\binom{d}{\tau} 2^\tau\) iterations.
+With \(d = 64\) and \(\tau = 15\) (recalling the coarse estimate \(\binom{n}{k} \approx (n/k)^k\), or computing \(\binom{64}{15} \approx 2^{47}\) directly), the attack requires roughly
+\[
+    \binom{64}{15} \cdot 2^{15} \approx 2^{47} \cdot 2^{15} = 2^{62}
+\]
+iterations, which falls far short of \(128\)-bit security.
+(Indeed, even maximizing over all \(\tau \le 64\), there are only \(3^{64} \approx 2^{101}\) polynomials with coefficients in \(\{-1, 0, 1\}\), explaining why larger ring degrees such as \(d = 256\) are used.)
+
+\section*{RSA}
+
+To close the lecture, we briefly sketch the premise and basic construction of \emph{RSA}.
+Suppose \(n = pq\) is the product of two large primes \(p\) and \(q\) (typically around \(1536\) bits each for \(128\)-bit security, giving a \(3072\)-bit modulus).
+Then Euler's totient \(\varphi(n) = (p - 1)(q - 1) = |\mathbb{Z}_n^*|\) satisfies two key properties: first, \(\varphi(n)\) is a multiple of the multiplicative order of every \(a \in \mathbb{Z}_n^*\); second, knowing \(\varphi(n)\) (together with \(n\)) is equivalent to knowing \(p\) and \(q\) (since \(p + q = n + 1 - \varphi(n)\) and \(pq = n\) recover \(p\) and \(q\) as the roots of a quadratic).
+
+Consequently, for any exponent \(e\) satisfying \(\gcd(e, \varphi(n)) = 1\), the map \(a \mapsto a^e \bmod n\) acts as a bijection on \(\mathbb{Z}_n^*\) that appears hard to invert without the factorization of \(n\).
+Inverting it uses the trapdoor \(d \equiv e^{-1} \pmod{\varphi(n)}\), since writing \(ed = 1 + k\varphi(n)\) for some integer \(k\) gives
+\[
+    (a^e)^d \equiv a^{ed} \equiv a^1 \equiv a \pmod n.
+\]
+
+\begin{definition}[RSA Encryption]\label{def:rsa-enc}
+    The basic \emph{RSA public-key encryption scheme} consists of the following algorithms:
+    \begin{algorithmic}[1]
+        \Procedure{$\mathsf{KeyGen}$}{}
+            \State Sample large primes \(p, q\) and set \(n \gets pq\)
+            \State Select \(e \in \mathbb{Z}_{\varphi(n)}^*\) and compute \(d \gets e^{-1} \bmod \varphi(n)\)
+            \State \Return \((\mathsf{pk} \gets (n, e), \; \mathsf{sk} \gets (n, d))\)
+        \EndProcedure
+        \Statex
+        \Procedure{$\mathsf{Enc}$}{$\mathsf{pk} = (n, e), m \in \mathbb{Z}_n^*$}
+            \State \Return \(c \gets m^e \bmod n\)
+        \EndProcedure
+        \Statex
+        \Procedure{$\mathsf{Dec}$}{$\mathsf{sk} = (n, d), c$}
+            \State \Return \(c^d \bmod n\)
+        \EndProcedure
+    \end{algorithmic}
+\end{definition}
+
+As written above, RSA encryption is deterministic and therefore cannot achieve IND-CPA security; in practice, one must incorporate randomness (for example, by padding with a random \(r\) as \((m \parallel r)^e \bmod n\), among other padding schemes).

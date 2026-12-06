@@ -51,7 +51,7 @@ For this transformation to preserve security, the underlying interactive protoco
 Applying the Fiat--Shamir transform to Schnorr's protocol gives the following non-interactive proof system.
 
 \begin{definition}[Non-Interactive Schnorr Proof]\label{def:fs-schnorr}
-    Let \(G\) be a group, \(P \in G\) a point of prime order \(q\), and \(H \colon \{0, 1\}^* \to \mathbb{Z}_q\) a hash function.
+    Let \(G\) be a group, \(P \in G\) an element of prime order \(q\), and \(H \colon \{0, 1\}^* \to \mathbb{Z}_q\) a hash function.
     For public input \(Q = xP\), the prover and verifier are defined by:
     \begin{algorithmic}[1]
         \Procedure{$\mathsf{Prover}$}{$x, Q$}
@@ -82,7 +82,7 @@ Rewinding to the matching query introduces a loss in the extraction probability.
 
 \begin{proposition}\label{prop:fiat-shamir-ks}
     Suppose \(\mathcal{A}\) is an algorithm that, for fixed \((P, Q)\), outputs a valid Fiat--Shamir Schnorr proof with probability \(p\) in the random oracle model, making at most \(Q_{\mathsf{RO}}\) queries to \(H\).
-    Then there exists a PPT extractor \(\mathcal{E}\) that computes \(x = \operatorname{DLOG}(P, Q)\) with probability at least
+    Then there exists a PPT extractor \(\mathcal{E}\) that computes \(x = \mathsf{DLOG}(P, Q)\) with probability at least
     \[
         \frac{1}{Q_{\mathsf{RO}}}\left(p - \frac{1}{q}\right)^2 \ge \frac{p}{Q_{\mathsf{RO}}}\left(p - \frac{2}{q}\right)
     \]
@@ -170,7 +170,7 @@ The standard security notion for digital signatures requires that even after see
 We obtain a digital signature scheme directly from the Fiat--Shamir transform of Schnorr's ZKPoK by including the message \(m\) in the hash input: a signature is a non-interactive proof of knowledge of the secret key bound to \(m\).
 
 \begin{definition}[Schnorr Signature Scheme]\label{def:schnorr-sig}
-    Let \(G\) be a group, \(P \in G\) a point of prime order \(q\), and \(H \colon \{0, 1\}^* \to \mathbb{Z}_q\) a hash function.
+    Let \(G\) be a group, \(P \in G\) an element of prime order \(q\), and \(H \colon \{0, 1\}^* \to \mathbb{Z}_q\) a hash function.
     The \emph{Schnorr signature scheme} is defined as follows:
     \begin{algorithmic}[1]
         \Procedure{$\mathsf{KeyGen}$}{}

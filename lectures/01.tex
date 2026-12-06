@@ -135,14 +135,14 @@ This requires at most \(\ell - 1 \approx \log_2 k\) squarings and \(\ell\) multi
 
 \begin{algorithm}[H]
     \begin{algorithmic}[1]
-        \Require \(g \in G\), exponent \(k \geq 0\)
-        \Ensure \(g^k\)
+        \Input \(g \in G\), exponent \(k \geq 0\)
+        \Output \(g^k\)
         \State Let \(k = k_0 + k_1 2^1 + \dots + k_{\ell-1} 2^{\ell-1}\) be the binary representation of \(k\) (with \(k_i \in \{0, 1\}\))
         \State Set \(y_0 = g\)
         \For{\(i = 1\) to \(\ell-1\)}
             \State Set \(y_i = y_{i-1}^2\)
         \EndFor
-        \State Set \(h \leftarrow e\) \Comment{identity of \(G\)}
+        \State Set \(h \leftarrow 1\) \Comment{identity of \(G\)}
         \For{\(i = 0\) to \(\ell-1\)}
             \State Set \(h \leftarrow h \cdot y_i^{k_i}\)
         \EndFor
@@ -172,7 +172,7 @@ This creates an \emph{exponential gap}: honest users perform \(O(\log |G|)\) wor
 \begin{remark}[Sampling Exponents and Randomness Reuse]
     How do Alice and Bob sample their secret exponents \(a\) and \(b\)?
     There is no uniform distribution on the infinite set of integers \(\mathbb{Z}\).
-    However, if \(g\) has some finite order \(q = \operatorname{ord}(g)\) (so \(g^q = e\)), exponents only matter modulo \(q\), allowing Alice and Bob to sample \(a, b\) uniformly at random from \(\{0, 1, \dots, q-1\}\).
+    However, if \(g\) has some finite order \(q = \operatorname{ord}(g)\) (so \(g^q = 1\)), exponents only matter modulo \(q\), allowing Alice and Bob to sample \(a, b\) uniformly at random from \(\{0, 1, \dots, q-1\}\).
 
     Sampling fresh, independent randomness for every message is critical.
     If Bob encrypts two messages \(M_1\) and \(M_2\) under the same shared secret \(S\) (e.g., reusing the same choice of \(b\)), Eve observes the ciphertexts:
@@ -184,7 +184,7 @@ This creates an \emph{exponential gap}: honest users perform \(O(\log |G|)\) wor
         C_1^{-1} \cdot C_2 = (S \cdot M_1)^{-1} \cdot (S \cdot M_2) = M_1^{-1} \cdot S^{-1} \cdot S \cdot M_2 = M_1^{-1} \cdot M_2,
     \]
     which directly eliminates \(S\) and leaks \(M_1^{-1} \cdot M_2\).
-    This allows Eve, for example, to determine whether the two messages are equal (\(C_1^{-1} \cdot C_2 = e \iff M_1 = M_2\)).
+    This allows Eve, for example, to determine whether the two messages are equal (\(C_1^{-1} \cdot C_2 = 1 \iff M_1 = M_2\)).
     If Bob sends the same message over multiple days and changes it on a particular day, Eve immediately identifies the exact day the message changed, which can be highly valuable information.
 \end{remark}
 

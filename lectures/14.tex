@@ -46,8 +46,8 @@ This recursive divide-and-conquer strategy is formalized in \Cref{alg:ntt}.
 \begin{algorithm}[H]
     \caption{Fast Number Theoretic Transform (Forward NTT)}\label{alg:ntt}
     \begin{algorithmic}[1]
-        \Require \(a(x) = \sum_{j=0}^{2^k - 1} a_j x^j \in \mathbb{Z}_q[x] / (x^{2^k} + 1)\), primitive \(2^{k+1}\)-th root of unity \(r \in \mathbb{Z}_q\), integer \(k \ge 0\)
-        \Ensure Vector \(\hat{a} = \left( a(r), a(r^3), \dots, a(r^{2^{k+1}-1}) \right) \in \mathbb{Z}_q^{2^k}\)
+        \Input \(a(x) = \sum_{j=0}^{2^k - 1} a_j x^j \in \mathbb{Z}_q[x] / (x^{2^k} + 1)\), primitive \(2^{k+1}\)-th root of unity \(r \in \mathbb{Z}_q\), integer \(k \ge 0\)
+        \Output Vector \(\hat{a} = \left( a(r), a(r^3), \dots, a(r^{2^{k+1}-1}) \right) \in \mathbb{Z}_q^{2^k}\)
         \If{\(k = 0\)}
             \State \Return \(\left( a_0 \right)\)
         \EndIf
@@ -77,7 +77,7 @@ Since the NTT is a ring isomorphism, polynomial multiplication in \(R_q\) corres
 This yields the accelerated Ring-LWE scheme:
 
 \begin{definition}[NTT-Accelerated Ring-LWE Encryption Scheme]\label{def:ntt-ring-lwe-pke}
-    Fix dimension \(d = 2^k\), modulus \(q\) with \(2d \mid (q - 1)\), error distribution \(\chi\) over \(R_q\), and NTT domain \(\hat{R}_q \cong \mathbb{Z}_q^d\).
+    Fix dimension \(d = 2^k\), modulus \(q\) with \(2d \mid (q - 1)\), error distribution \(\chi\) over \(\mathbb{Z}_q\), and NTT domain \(\hat{R}_q \cong \mathbb{Z}_q^d\).
     \begin{algorithmic}[1]
         \Procedure{$\mathsf{KeyGen}$}{}
             \State Sample \(\hat{a} \xleftarrow{\$} \hat{R}_q, \quad s, e \leftarrow \chi^d\)

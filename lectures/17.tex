@@ -10,7 +10,7 @@
         \item The adversary outputs a guess \(b' \gets \mathcal{A}_2(\mathsf{state}, c^*)\), with access to a decryption oracle \(\mathcal{O}_D\) that returns \(\mathsf{Dec}(\mathsf{sk}, c)\) for any ciphertext \(c \neq c^*\).
     \end{enumerate}
     The adversary \(\mathcal{A}\) wins if \(b = b'\).
-    A scheme is \emph{IND-CCA secure} if \(\Pr[\mathcal{A} \text{ wins}] \le \frac{1}{2} + \operatorname{negl}\) for all PPT adversaries \(\mathcal{A}\).
+    A scheme is \emph{IND-CCA secure} if \(\Pr[\mathcal{A} \text{ wins}] \le \frac{1}{2} + \operatorname{negl}(\lambda)\) for all PPT adversaries \(\mathcal{A}\).
     We define the \emph{advantage} of \(\mathcal{A}\) as \(\Pr[\mathcal{A} \text{ wins}] - \frac{1}{2}\).
 \end{definition}
 

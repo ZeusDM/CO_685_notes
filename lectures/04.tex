@@ -118,8 +118,8 @@ Repeatedly multiply \(b\) by an appropriate power of \(c\) to decrease the order
 \begin{algorithm}[htbp]
     \caption{Tonelli--Shanks Algorithm}\label{alg:modular-square-root}
     \begin{algorithmic}[1]
-        \Require odd prime \(p\), \(a \in \operatorname{QR}_p\), and \(x \in \overline{\operatorname{QR}}_p\)
-        \Ensure \(b \in \mathbb{Z}_p^\times\) such that \(b^2 \equiv a \pmod{p}\)
+        \Input odd prime \(p\), \(a \in \operatorname{QR}_p\), and \(x \in \overline{\operatorname{QR}}_p\)
+        \Output \(b \in \mathbb{Z}_p^\times\) such that \(b^2 \equiv a \pmod{p}\)
         \State factor \(p - 1 = 2^e r\) with \(r\) odd
         \State set \(c = x^r \pmod{p}\) \Comment{\(\operatorname{ord}(c) = 2^e\)}
         \State set \(b \gets a^{\frac{r+1}{2}} \pmod{p}\) \Comment{\(\operatorname{ord}(b^2 a^{-1}) \mid 2^{e-1}\)}

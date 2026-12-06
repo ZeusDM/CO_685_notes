@@ -35,7 +35,7 @@ Any polynomial \(s(x) = \sum_{i=0}^{d-1} s_i x^i \in R_q\) corresponds bijective
 Fix the dimension \(d\) (typically a power of \(2\)) and modulus \(q\).
 Messages are now polynomials \(m(x) = \sum_{i=0}^{d-1} m_i x^i \in R_q\) encoding \(d\) bits \(m_i \in \{0, 1\}\).
 \begin{definition}[Ring-LWE Public-Key Encryption Scheme]\label{def:ring-lwe-pke}
-    Fix dimension \(d = 2^k\), modulus \(q\), error distribution \(\chi\) over \(R_q = \mathbb{Z}_q[x] / (x^d + 1)\), and message space \(\mathcal{M} = \left\{ m(x) = \sum_{i=0}^{d-1} m_i x^i \in R_q : m_i \in \{0, 1\} \right\}\).
+    Fix dimension \(d = 2^k\), modulus \(q\), error distribution \(\chi\) over \(\mathbb{Z}_q\), and message space \(\mathcal{M} = \left\{ m(x) = \sum_{i=0}^{d-1} m_i x^i \in R_q : m_i \in \{0, 1\} \right\}\).
     \begin{algorithmic}[1]
         \Procedure{$\mathsf{KeyGen}$}{}
             \State Sample \(a(x) \xleftarrow{\$} R_q, \quad s(x), e(x) \leftarrow \chi^d\)

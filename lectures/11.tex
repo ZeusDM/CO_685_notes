@@ -34,15 +34,15 @@
 Recall the group law on an elliptic curve in short Weierstrass form \(y^2 = x^3 + ax + b\).
 Given points \(P_1 = (x_1, y_1)\) and \(P_2 = (x_2, y_2)\), the sum \(P_3 = P_1 + P_2 = (x_3, y_3)\) is computed via
 \[
-    \lambda =
+    m =
     \begin{cases}
         \frac{y_2 - y_1}{x_2 - x_1} & \text{if } P_1 \neq P_2, \\[0.5em]
         \frac{3x_1^2 + a}{2y_1} & \text{if } P_1 = P_2,
     \end{cases}
     \qquad
     \begin{aligned}
-        x_3 &= \lambda^2 - x_1 - x_2, \\
-        y_3 &= \lambda(x_1 - x_3) - y_1.
+        x_3 &= m^2 - x_1 - x_2, \\
+        y_3 &= m(x_1 - x_3) - y_1.
     \end{aligned}
 \]
 Notice that the addition and doubling formulas do not use the constant \(b\) of the curve at all.

@@ -163,7 +163,7 @@ Taking discrete logarithms modulo \(p-1\) transforms the multiplicative relation
     &\;\;\vdots \\
     x_m &\equiv e_{m1} r_1 + e_{m2} r_2 + \dots + e_{mk} r_k \pmod{p-1}.
 \end{align*}
-Writing this linear system in matrix form as \(E \mathbf{r} \equiv \mathbf{x} \pmod{p-1}\), where \(E = (e_{ji}) \in \mathbb{Z}^{m \times k}\), \(\mathbf{r} = (r_1, \dots, r_k)^\top\), and \(\mathbf{x} = (x_1, \dots, x_m)^\top\), we observe that the exponent matrix \(E\) is \emph{sparse}.
+Writing this linear system in matrix form as \(E \mathbf{r} \equiv \mathbf{x} \pmod{p-1}\), where \(E = (e_{ji}) \in \mathbb{Z}^{m \times k}\), \(\mathbf{r} = (r_1, \dots, r_k)^T\), and \(\mathbf{x} = (x_1, \dots, x_m)^T\), we observe that the exponent matrix \(E\) is \emph{sparse}.
 Indeed, each relation represents an integer \(g^{x_j} \pmod{p} < p\), and since any positive integer less than \(p\) can have at most \(\lfloor \log_2 p \rfloor\) prime factors (counted with multiplicity), each row of \(E\) has at most \(\log_2 p\) non-zero entries.
 Since \(k = \pi(B)\) is subexponential in \(\ln p\), \(\log_2 p \ll k\), meaning that the vast majority of entries in every row are zero.
 

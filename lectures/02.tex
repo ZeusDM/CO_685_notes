@@ -2,16 +2,16 @@
 
 \begin{definition}
     The \emph{ring $\mathbb{Z}_n$ of integers modulo $n$} is the set $\{0, 1, \ldots, n-1\}$ with addition and multiplication defined modulo $n$.
-    The \emph{multiplicative group of units modulo $n$}, denoted $\mathbb{Z}_n^*$, is the set of elements in $\mathbb{Z}_n$ that have a multiplicative inverse modulo $n$.
+    The \emph{multiplicative group of units modulo $n$}, denoted $\mathbb{Z}_n^\times$, is the set of elements in $\mathbb{Z}_n$ that have a multiplicative inverse modulo $n$.
 \end{definition}
 
 \begin{theorem}
-    For any integer \(n \geq 1\), \(\mathbb{Z}_n^* = \{a \in \mathbb{Z}_n : \gcd(a, n) = 1\}\).
+    For any integer \(n \geq 1\), \(\mathbb{Z}_n^\times = \{a \in \mathbb{Z}_n : \gcd(a, n) = 1\}\).
 \end{theorem}
 
 \begin{proof}
-    If \(a \in \mathbb{Z}_n^*\), there exists \(b \in \mathbb{Z}_n\) with \(ab \equiv 1 \pmod n\), so \(ab - kn = 1\) for some \(k \in \mathbb{Z}\). Any common divisor of \(a\) and \(n\) divides \(ab - kn = 1\), so \(\gcd(a, n) = 1\).
-    If \(\gcd(a, n) = 1\), by the Extended Euclidean Algorithm, there exist \(x, y \in \mathbb{Z}\) such that \(ax + ny = 1\). Modulo \(n\), \(ax \equiv 1 \pmod n\), so \(a \pmod n \in \mathbb{Z}_n^*\).
+    If \(a \in \mathbb{Z}_n^\times\), there exists \(b \in \mathbb{Z}_n\) with \(ab \equiv 1 \pmod n\), so \(ab - kn = 1\) for some \(k \in \mathbb{Z}\). Any common divisor of \(a\) and \(n\) divides \(ab - kn = 1\), so \(\gcd(a, n) = 1\).
+    If \(\gcd(a, n) = 1\), by the Extended Euclidean Algorithm, there exist \(x, y \in \mathbb{Z}\) such that \(ax + ny = 1\). Modulo \(n\), \(ax \equiv 1 \pmod n\), so \(a \pmod n \in \mathbb{Z}_n^\times\).
 \end{proof}
 
 \section*{Extended Euclidean Algorithm}
@@ -19,8 +19,8 @@
 \begin{algorithm}[htbp]
     \caption{Extended Euclidean Algorithm}
     \begin{algorithmic}[1]
-        \Require Integers \(n \geq m \geq 0\)
-        \Ensure Integers \(a, b\) such that \(an + bm = \gcd(m, n)\)
+        \Input Integers \(n \geq m \geq 0\)
+        \Output Integers \(a, b\) such that \(an + bm = \gcd(m, n)\)
         \State initialize \(r_0 = n\) and \(r_1 = m\)
         \State initialize \(a_0 = 1\) and \(a_1 = 0\)
         \State initialize \(b_0 = 0\) and \(b_1 = 1\)

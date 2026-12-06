@@ -20,14 +20,14 @@ Let \(n \geq 3\) be an odd integer. We factor \(n - 1\) as
 \[
     n - 1 = 2^e k, \quad \text{where \(k\) is odd and \(e \geq 1\)}.
 \]
-For any \(a \in \mathbb{Z}_n^*\), consider the sequence obtained by repeated squaring:
+For any \(a \in \mathbb{Z}_n^\times\), consider the sequence obtained by repeated squaring:
 \[
     a^k, \; a^{2k}, \; a^{2^2 k}, \; \dots, \; a^{2^{e-1} k}, \; a^{2^e k} = a^{n-1} \pmod{n}.
 \]
 
 \begin{theorem}[Miller's Condition~\cite{Miller1976}]\label{thm:miller-condition}
     Let \(n \geq 3\) be an odd prime and write \(n - 1 = 2^e k\) with \(k\) odd.
-    For every \(a \in \mathbb{Z}_n^*\), at least one of the following holds:
+    For every \(a \in \mathbb{Z}_n^\times\), at least one of the following holds:
     \begin{enumerate}[label=\textup{(\roman*)}]
         \item \(a^k \equiv 1 \pmod{n}\);
         \item there exists some \(r \in \{0, 1, \dots, e-1\}\) such that \(a^{2^r k} \equiv -1 \pmod{n}\).
@@ -44,7 +44,7 @@ For any \(a \in \mathbb{Z}_n^*\), consider the sequence obtained by repeated squ
 \end{proof}
 
 \begin{definition}[Strong Witness and Strong Liar]
-    Let \(n \geq 3\) be an odd composite integer with \(n - 1 = 2^e k\) (\(k\) odd), and let \(a \in \mathbb{Z}_n^*\).
+    Let \(n \geq 3\) be an odd composite integer with \(n - 1 = 2^e k\) (\(k\) odd), and let \(a \in \mathbb{Z}_n^\times\).
     \begin{itemize}
         \item We say \(a\) is a \emph{strong witness} for \(n\) if
         \[
@@ -84,50 +84,50 @@ Unlike the Fermat test, there are no composite numbers that defeat the Miller--R
 
 \begin{theorem}\label{thm:strong-liars-bound}
     Let \(n \geq 3\) be an odd composite integer.
-    Then at most \(\frac{1}{2}\) of the elements in \(\mathbb{Z}_n^*\) are strong liars for \(n\).
+    Then at most \(\frac{1}{2}\) of the elements in \(\mathbb{Z}_n^\times\) are strong liars for \(n\).
 \end{theorem}
 
 \begin{proof}
     We divide the proof into two cases depending on whether \(n\) is a prime power.
 
     \paragraph{Case 1: \(n = p^m\) for some prime \(p\) and \(m \geq 2\).}
-    If \(a \in \mathbb{Z}_n^*\) is a strong liar, then \(a^{n-1} \equiv 1 \pmod{n}\).
+    If \(a \in \mathbb{Z}_n^\times\) is a strong liar, then \(a^{n-1} \equiv 1 \pmod{n}\).
     By Euler's theorem, we also have \(a^{\phi(n)} \equiv 1 \pmod{n}\), where \(\phi(n) = p^{m-1}(p-1)\).
-    The order of \(a\) in \(\mathbb{Z}_n^*\) must divide both \(n - 1 = p^m - 1\) and \(\phi(n) = p^{m-1}(p-1)\).
+    The order of \(a\) in \(\mathbb{Z}_n^\times\) must divide both \(n - 1 = p^m - 1\) and \(\phi(n) = p^{m-1}(p-1)\).
     Since \(\gcd(p^m - 1, p^{m-1}) = 1\),
     \[
         \gcd(p^m - 1, p^{m-1}(p-1)) = \gcd(p^m - 1, p - 1) = p - 1.
     \]
     Thus, every strong liar must satisfy \(a^{p-1} \equiv 1 \pmod{n}\).
-    The set \(H = \{a \in \mathbb{Z}_n^* : a^{p-1} \equiv 1 \pmod{n}\}\) forms a subgroup of \(\mathbb{Z}_n^*\).
+    The set \(H = \{a \in \mathbb{Z}_n^\times : a^{p-1} \equiv 1 \pmod{n}\}\) forms a subgroup of \(\mathbb{Z}_n^\times\).
     To show that \(H\) is proper, consider \(a = 1 + p^{m-1}\).
     By the binomial theorem,
     \[
         (1 + p^{m-1})^{p-1} = 1 + (p - 1)p^{m-1} + \sum_{j=2}^{p-1} \binom{p-1}{j} p^{j(m-1)} \equiv 1 - p^{m-1} \not\equiv 1 \pmod{p^m},
     \]
     since \(m \geq 2\) and \(2(m-1) \geq m\).
-    Thus \(1 + p^{m-1} \notin H\), so \(H\) is a proper subgroup of \(\mathbb{Z}_n^*\).
-    By Lagrange's theorem, \(|H| \leq \frac{1}{2} |\mathbb{Z}_n^*|\), so at most half of the elements in \(\mathbb{Z}_n^*\) are strong liars.
+    Thus \(1 + p^{m-1} \notin H\), so \(H\) is a proper subgroup of \(\mathbb{Z}_n^\times\).
+    By Lagrange's theorem, \(|H| \leq \frac{1}{2} |\mathbb{Z}_n^\times|\), so at most half of the elements in \(\mathbb{Z}_n^\times\) are strong liars.
 
     \paragraph{Case 2: \(n\) is not a prime power.}
     Since \(n\) is not a prime power and is odd, we can write \(n = p^m q\) where \(p\) is an odd prime, \(m \geq 1\), and \(\gcd(p^m, q) = 1\) with \(q > 1\).
-    Let \(i_0\) be the maximal index in \(\{0, 1, \dots, e-1\}\) for which there exists an element \(a_0 \in \mathbb{Z}_n^*\) satisfying
+    Let \(i_0\) be the maximal index in \(\{0, 1, \dots, e-1\}\) for which there exists an element \(a_0 \in \mathbb{Z}_n^\times\) satisfying
     \[
         a_0^{2^{i_0} k} \equiv -1 \pmod{n}.
     \]
     Such an index exists because \((-1)^k = -1\) (as \(k\) is odd), so \(i = 0\) always satisfies this with \(a = -1\).
     Now define the set
     \[
-        G = \{a \in \mathbb{Z}_n^* : a^{2^{i_0} k} \equiv \pm 1 \pmod{n}\}.
+        G = \{a \in \mathbb{Z}_n^\times : a^{2^{i_0} k} \equiv \pm 1 \pmod{n}\}.
     \]
-    The set \(G\) is a subgroup of \(\mathbb{Z}_n^*\).
+    The set \(G\) is a subgroup of \(\mathbb{Z}_n^\times\).
     Moreover, every strong liar \(a\) lies in \(G\):
     \begin{itemize}
         \item If \(a^k \equiv 1 \pmod{n}\), then \(a^{2^{i_0} k} \equiv 1 \pmod{n}\), so \(a \in G\).
         \item If \(a^{2^r k} \equiv -1 \pmod{n}\) for some \(r \leq i_0\), then \(a^{2^{i_0} k} \equiv (a^{2^r k})^{2^{i_0 - r}} \equiv (-1)^{2^{i_0 - r}} \equiv \pm 1 \pmod{n}\), so \(a \in G\).
     \end{itemize}
-    We now show that \(G\) is a proper subgroup of \(\mathbb{Z}_n^*\).
-    By the Chinese Remainder Theorem, choose \(b \in \mathbb{Z}_n^*\) such that
+    We now show that \(G\) is a proper subgroup of \(\mathbb{Z}_n^\times\).
+    By the Chinese Remainder Theorem, choose \(b \in \mathbb{Z}_n^\times\) such that
     \[
         b \equiv a_0 \pmod{p^m} \quad \text{and} \quad b \equiv 1 \pmod{q}.
     \]
@@ -138,17 +138,17 @@ Unlike the Fermat test, there are no composite numbers that defeat the Miller--R
     Since \(p^m \geq 3\) and \(q \geq 3\), \(-1 \not\equiv 1\) modulo \(p^m\) and modulo \(q\).
     For \(b^{2^{i_0} k}\) to equal \(1 \pmod{n}\), it would have to be \(1 \pmod{p^m}\); for it to equal \(-1 \pmod{n}\), it would have to be \(-1 \pmod{q}\).
     Since neither holds, \(b^{2^{i_0} k} \not\equiv \pm 1 \pmod{n}\), and hence \(b \notin G\).
-    Therefore \(G\) is a proper subgroup of \(\mathbb{Z}_n^*\), and by Lagrange's theorem,
+    Therefore \(G\) is a proper subgroup of \(\mathbb{Z}_n^\times\), and by Lagrange's theorem,
     \[
-        |G| \leq \frac{1}{2} |\mathbb{Z}_n^*|.
+        |G| \leq \frac{1}{2} |\mathbb{Z}_n^\times|.
     \]
-    Since all strong liars belong to \(G\), at most \(\frac{1}{2}|\mathbb{Z}_n^*|\) elements are strong liars.
+    Since all strong liars belong to \(G\), at most \(\frac{1}{2}|\mathbb{Z}_n^\times|\) elements are strong liars.
 \end{proof}
 
 \begin{remark}[Rabin's Bound]
     A more refined analysis due to Rabin~\cite{Rabin1980} shows that for any odd composite \(n\), the number of strong liars is actually bounded by
     \[
-        |\{\text{strong liars in } \mathbb{Z}_n^*\}| \leq \frac{1}{4} \phi(n).
+        |\{\text{strong liars in } \mathbb{Z}_n^\times\}| \leq \frac{1}{4} \phi(n).
     \]
 \end{remark}
 

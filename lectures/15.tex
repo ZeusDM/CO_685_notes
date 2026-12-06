@@ -109,6 +109,7 @@ To prove security, we must identify the underlying computational problem on whic
 
 In our running example of elliptic-curve ElGamal, the public key is \(Q = xP\) and the ciphertext contains \(c_1 = yP\) along with \(c_2 = m + xyP\).
 Recovering the shared secret point \(xyP\) from \(P, xP, yP\) corresponds exactly to the \emph{Computational Diffie--Hellman} (CDH) problem.
+Following our elliptic-curve notation, generic cyclic groups in the security proofs below are written additively with a generator \(P\) of prime order \(q\).
 
 \begin{definition}[Computational Diffie--Hellman Problem]
     Let \(P\) generate a cyclic group of prime order \(q\).
@@ -167,13 +168,13 @@ We construct a solver \(\mathcal{S}\) that invokes \(\mathcal{A}\) as follows:
     Notice the immediate challenge: to form an honest encryption of a chosen message \(m\), the solver needs to compute \(c_2 = m + xyP\), which requires already knowing \(xyP\).
     Instead, \(\mathcal{S}\) simply fixes the second component of the ciphertext to be the identity element (the point at infinity on the curve):
     \[
-        c_1 = B = yP, \qquad c_2 = \mathcal{O}.
+        c_1 = B = yP, \qquad c_2 = \infty.
     \]
-    Under the encryption formula \(c_2 = m + xyP = \mathcal{O}\), this ciphertext implicitly encrypts the specific plaintext message
+    Under the encryption formula \(c_2 = m + xyP = \infty\), this ciphertext implicitly encrypts the specific plaintext message
     \[
         m = -xyP.
     \]
-    \item \textbf{Simulate the adversary:} Run \(\mathcal{A}\) on input \((\mathsf{pk}, c) = (A, (B, \mathcal{O}))\).
+    \item \textbf{Simulate the adversary:} Run \(\mathcal{A}\) on input \((\mathsf{pk}, c) = (A, (B, \infty))\).
     \item \textbf{Extract the solution:} Assuming \(\mathcal{A}\) is a ``perfect'' adversary that succeeds in inverting the encryption in \(100\%\) of cases, \(\mathcal{A}\) outputs the plaintext:
     \[
         m' = -xyP.

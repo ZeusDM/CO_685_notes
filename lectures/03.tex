@@ -3,7 +3,7 @@
 \section*{Primitive Roots}
 
 \begin{definition}
-    Define \emph{Euler's totient function} \(\phi(n) = |\mathbb{Z}_n^*|\), the number of positive integers at most \(n\) that are coprime to \(n\).
+    Define \emph{Euler's totient function} \(\phi(n) = |\mathbb{Z}_n^\times|\), the number of positive integers at most \(n\) that are coprime to \(n\).
 \end{definition}
 
 \begin{definition}[Order]
@@ -32,7 +32,7 @@
 
 \begin{definition}[Primitive Root]
     An element \(g \in G\) is a \emph{generator} of \(G\) if \(\langle g \rangle = G\), i.e., every element of \(G\) can be expressed as a power of \(g\) (for finite \(G\), equivalently \(\operatorname{ord}(g) = |G|\)).
-    The generators of the multiplicative group \(\mathbb{Z}_n^*\) are called \emph{primitive roots of \(n\)}.
+    The generators of the multiplicative group \(\mathbb{Z}_n^\times\) are called \emph{primitive roots of \(n\)}.
 \end{definition}
 
 \begin{theorem}
@@ -40,12 +40,12 @@
 \end{theorem}
 
 \begin{proof}
-    For each divisor \(d \mid (n-1)\), let \(\psi(d)\) be the number of elements in \(\mathbb{Z}_n^*\) of order \(d\).
+    For each divisor \(d \mid (n-1)\), let \(\psi(d)\) be the number of elements in \(\mathbb{Z}_n^\times\) of order \(d\).
     If \(\psi(d) > 0\), fix an element \(h\) of order \(d\). The \(d\) distinct powers \(1, h, \dots, h^{d-1}\) satisfy \(x^d = 1\). Since \(x^d - 1\) has at most \(d\) roots over the field \(\mathbb{Z}_n\), these powers comprise all solutions.
     Among them, \(h^k\) has order \(d\) if and only if \(\gcd(k, d) = 1\), of which there are \(\phi(d)\) choices.
     Hence, \(\psi(d) = 0\) or \(\psi(d) = \phi(d)\); in either case, \(\psi(d) \leq \phi(d)\) for all \(d\).
 
-    Since each of the \(n-1\) elements of \(\mathbb{Z}_n^*\) has order dividing \(n-1\), and \(\sum_{d \mid n-1} \phi(d) = n-1\),
+    Since each of the \(n-1\) elements of \(\mathbb{Z}_n^\times\) has order dividing \(n-1\), and \(\sum_{d \mid n-1} \phi(d) = n-1\),
     \[
         n - 1 = \sum_{d \mid n-1} \psi(d) \leq \sum_{d \mid n-1} \phi(d) = n - 1.
     \]
@@ -55,12 +55,12 @@
 \subsection*{Quadratic Residues}
 
 \begin{definition}
-    Let \(a \in \mathbb{Z}_n^*\). We say that \(a\) is a \emph{quadratic residue modulo \(n\)} if there exists \(x \in \mathbb{Z}_n^*\) such that \(x^2 \equiv a \pmod{n}\).
+    Let \(a \in \mathbb{Z}_n^\times\). We say that \(a\) is a \emph{quadratic residue modulo \(n\)} if there exists \(x \in \mathbb{Z}_n^\times\) such that \(x^2 \equiv a \pmod{n}\).
     Otherwise, \(a\) is called a \emph{quadratic non-residue modulo \(n\)}.
     We denote by \(\operatorname{QR}_n\) the set of quadratic residues modulo \(n\) and by \(\overline{\operatorname{QR}}_n\) the set of quadratic non-residues modulo \(n\).
 \end{definition}
 
-Note that a non-unit \(a \in \mathbb{Z}_n \setminus \mathbb{Z}_n^*\) is neither a quadratic residue nor a quadratic non-residue modulo \(n\).
+Note that a non-unit \(a \in \mathbb{Z}_n \setminus \mathbb{Z}_n^\times\) is neither a quadratic residue nor a quadratic non-residue modulo \(n\).
 We are particularly interested in the case when \(n\) is an odd prime \(p\).
 
 \begin{example}
@@ -86,7 +86,7 @@ Given a primitive root \(g\) modulo \(p\), characterizing the quadratic residues
 \end{theorem}
 
 \begin{proof}
-    Let \(g^n \in \mathbb{Z}_p^*\).
+    Let \(g^n \in \mathbb{Z}_p^\times\).
     Then \(g^n\) is a quadratic residue modulo \(p\) if and only if there exists \(k \in \mathbb{Z}\) such that \(g^{2k} \equiv g^n \pmod{p}\), which is equivalent to \(2k \equiv n \pmod{p-1}\).
     Since \(p-1\) is even, this is equivalent to \(n\) being even.
     Thus, \(g^n\) is a quadratic residue modulo \(p\) if and only if \(n\) is even, and \(g^n\) is a quadratic non-residue modulo \(p\) if and only if \(n\) is odd.

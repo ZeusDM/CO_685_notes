@@ -81,7 +81,7 @@ Whenever \(\tilde{y} \not\equiv 0 \pmod q\), this gives a short non-zero vector 
 
 \begin{definition}[Short Integer Solution (SIS)]\label{def:sis}
     Let \(m, n, q \in \mathbb{N}\) and \(\beta > 0\).
-    Given a uniformly random matrix \(A \xleftarrow{\$} \mathbb{Z}_q^{m \times n}\), the \emph{Short Integer Solution} (\(\operatorname{SIS}(m, n, q, \beta)\)) problem asks to find a non-zero vector \(y \in \mathbb{Z}_q^n \setminus \{0\}\) such that
+    Given a uniformly random matrix \(A \xleftarrow{\$} \mathbb{Z}_q^{m \times n}\), the \emph{Short Integer Solution} (\(\mathsf{SIS}(m, n, q, \beta)\)) problem asks to find a non-zero vector \(y \in \mathbb{Z}_q^n \setminus \{0\}\) such that
     \[
         Ay \equiv 0 \pmod q \qquad\text{and}\qquad \|y\|_\infty \le \beta.
     \]
@@ -129,7 +129,7 @@ Putting the two cases (\(\tilde{y} \not\equiv 0 \pmod q\) and \(\tilde{y} \equiv
     Let the verifier in \Cref{ex:lwe-schnorr} accept responses \(z\) with \(\|z\|_\infty \le B\) (e.g., \(B = \gamma + \tau\beta\), or \(B = \gamma - \tau\beta\) under rejection sampling below), and suppose \(8\tau B < q/2\).
     Given three accepting transcripts \((W, c_1, z_1)\), \((W, c_2, z_2)\), and \((W, c_3, z_3)\) with distinct challenges satisfying \(|c_i|_q \le \tau\) and \(\gcd(c_1 - c_2, c_1 - c_3) = 1\), an extractor can efficiently recover either:
     \begin{enumerate}
-        \item a solution \(\tilde{y}\) to \(\operatorname{SIS}(m, n, q, 8\tau B)\), or
+        \item a solution \(\tilde{y}\) to \(\mathsf{SIS}(m, n, q, 8\tau B)\), or
         \item a short integer vector \(s' \in \mathbb{Z}^n\) satisfying \(As' \equiv b \pmod q\) with \(\|s'\|_\infty \le 2B\).
     \end{enumerate}
 \end{proposition}
@@ -137,7 +137,7 @@ Putting the two cases (\(\tilde{y} \not\equiv 0 \pmod q\) and \(\tilde{y} \equiv
 \begin{proof}
     Form \(\tilde{z}_1 = z_1 - z_2\), \(\tilde{c}_1 = c_1 - c_2\), \(\tilde{z}_2 = z_1 - z_3\), \(\tilde{c}_2 = c_1 - c_3\), and \(\tilde{y} = \tilde{c}_2 \tilde{z}_1 - \tilde{c}_1 \tilde{z}_2\) as above.
     We already showed \(A\tilde{y} \equiv 0 \pmod q\) and \(\|\tilde{y}\|_\infty \le 8\tau B\).
-    If \(\tilde{y} \not\equiv 0 \pmod q\), then \(\tilde{y}\) is a valid \(\operatorname{SIS}(m, n, q, 8\tau B)\) solution.
+    If \(\tilde{y} \not\equiv 0 \pmod q\), then \(\tilde{y}\) is a valid \(\mathsf{SIS}(m, n, q, 8\tau B)\) solution.
 
     Otherwise, \(\tilde{y} \equiv 0 \pmod q\).
     Since \(\|\tilde{y}\|_\infty \le 8\tau B < q/2\), no wrap-around occurs modulo \(q\), so the equality

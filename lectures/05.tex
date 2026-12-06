@@ -43,7 +43,7 @@ A natural starting point is Fermat's Little Theorem.
     \]
 \end{theorem}
 
-If an integer \(n\) is composite, we might hope that \(a^{n-1} \not\equiv 1 \pmod{n}\) for most choices of \(a \in \mathbb{Z}_n^*\).
+If an integer \(n\) is composite, we might hope that \(a^{n-1} \not\equiv 1 \pmod{n}\) for most choices of \(a \in \mathbb{Z}_n^\times\).
 This leads to the \emph{Fermat Primality Test}.
 
 \begin{algorithm}[htbp]
@@ -63,40 +63,40 @@ This leads to the \emph{Fermat Primality Test}.
 \end{algorithm}
 
 For a random nonzero \(a \in \mathbb{Z}_n\), the condition \(\gcd(a, n) > 1\) occurs with negligible probability when \(n\) has large prime factors.
-Hence, the efficacy of the test hinges on whether \(a^{n-1} \not\equiv 1 \pmod{n}\) occurs frequently among units in \(\mathbb{Z}_n^*\).
+Hence, the efficacy of the test hinges on whether \(a^{n-1} \not\equiv 1 \pmod{n}\) occurs frequently among units in \(\mathbb{Z}_n^\times\).
 
 \begin{proposition}\label{prop:fermat-subgroup}
     Let \(n\) be a composite integer.
-    If there exists at least one base \(a_0 \in \mathbb{Z}_n^*\) such that \(a_0^{n-1} \not\equiv 1 \pmod{n}\), then
+    If there exists at least one base \(a_0 \in \mathbb{Z}_n^\times\) such that \(a_0^{n-1} \not\equiv 1 \pmod{n}\), then
     \[
         a^{n-1} \not\equiv 1 \pmod{n}
     \]
-    for at least half of all elements \(a \in \mathbb{Z}_n^*\).
+    for at least half of all elements \(a \in \mathbb{Z}_n^\times\).
 \end{proposition}
 
 \begin{proof}
-    Consider the set \( S = \{a \in \mathbb{Z}_n^* : a^{n-1} \equiv 1 \pmod{n}\}\).
-    Since \(1 \in S\) and \(S\) is closed under multiplication and inversion in \(\mathbb{Z}_n^*\), \(S\) is a subgroup of the multiplicative group \(\mathbb{Z}_n^*\).
-    By assumption, \(a_0 \in \mathbb{Z}_n^* \setminus S\), so \(S\) is a proper subgroup of \(\mathbb{Z}_n^*\).
-    By Lagrange's theorem, \(|S|\) divides \(|\mathbb{Z}_n^*|\), which implies \( |S| \leq \frac{1}{2} |\mathbb{Z}_n^*|\).
-    Therefore, at least half of the elements in \(\mathbb{Z}_n^*\) satisfy \(a^{n-1} \not\equiv 1 \pmod{n}\).
+    Consider the set \( S = \{a \in \mathbb{Z}_n^\times : a^{n-1} \equiv 1 \pmod{n}\}\).
+    Since \(1 \in S\) and \(S\) is closed under multiplication and inversion in \(\mathbb{Z}_n^\times\), \(S\) is a subgroup of the multiplicative group \(\mathbb{Z}_n^\times\).
+    By assumption, \(a_0 \in \mathbb{Z}_n^\times \setminus S\), so \(S\) is a proper subgroup of \(\mathbb{Z}_n^\times\).
+    By Lagrange's theorem, \(|S|\) divides \(|\mathbb{Z}_n^\times|\), which implies \( |S| \leq \frac{1}{2} |\mathbb{Z}_n^\times|\).
+    Therefore, at least half of the elements in \(\mathbb{Z}_n^\times\) satisfy \(a^{n-1} \not\equiv 1 \pmod{n}\).
 \end{proof}
 
 \begin{definition}[Fermat Witness and Fermat Liar]
-    Let \(n\) be an odd composite integer and \(a \in \mathbb{Z}_n^*\).
+    Let \(n\) be an odd composite integer and \(a \in \mathbb{Z}_n^\times\).
     \begin{itemize}
         \item If \(a^{n-1} \not\equiv 1 \pmod{n}\), then \(a\) is called a \emph{Fermat witness} for the compositeness of \(n\).
         \item If \(a^{n-1} \equiv 1 \pmod{n}\), then \(a\) is called a \emph{Fermat liar} for \(n\).
     \end{itemize}
 \end{definition}
 
-\Cref{prop:fermat-subgroup} implies that if a single Fermat witness exists in \(\mathbb{Z}_n^*\), a randomly selected base \(a \in \mathbb{Z}_n^*\) reveals compositeness with probability at least \(1/2\).
-Unfortunately, there exist composite numbers with no Fermat witnesses at all in \(\mathbb{Z}_n^*\), known as \emph{Carmichael numbers}.
+\Cref{prop:fermat-subgroup} implies that if a single Fermat witness exists in \(\mathbb{Z}_n^\times\), a randomly selected base \(a \in \mathbb{Z}_n^\times\) reveals compositeness with probability at least \(1/2\).
+Unfortunately, there exist composite numbers with no Fermat witnesses at all in \(\mathbb{Z}_n^\times\), known as \emph{Carmichael numbers}.
 
 \begin{definition}[Carmichael Number]
-    A composite integer \(n\) is called a \emph{Carmichael number} if every element \(a \in \mathbb{Z}_n^*\) is a Fermat liar, that is,
+    A composite integer \(n\) is called a \emph{Carmichael number} if every element \(a \in \mathbb{Z}_n^\times\) is a Fermat liar, that is,
     \[
-        a^{n-1} \equiv 1 \pmod{n} \quad \text{for all } a \in \mathbb{Z}_n^*.
+        a^{n-1} \equiv 1 \pmod{n} \quad \text{for all } a \in \mathbb{Z}_n^\times.
     \]
 \end{definition}
 
@@ -107,7 +107,7 @@ Unfortunately, there exist composite numbers with no Fermat witnesses at all in 
     \[
         3 - 1 = 2, \quad 11 - 1 = 10, \quad \text{and} \quad 17 - 1 = 16.
     \]
-    Thus, for every \(a \in \mathbb{Z}_{561}^*\), Fermat's Little Theorem gives \(a^{560} \equiv 1\) modulo \(3\), \(11\), and \(17\), so by the Chinese Remainder Theorem,
+    Thus, for every \(a \in \mathbb{Z}_{561}^\times\), Fermat's Little Theorem gives \(a^{560} \equiv 1\) modulo \(3\), \(11\), and \(17\), so by the Chinese Remainder Theorem,
     \[
         a^{560} \equiv 1 \pmod{561}.
     \]

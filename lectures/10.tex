@@ -11,7 +11,7 @@ Finally, we study bilinear pairings on elliptic curves, exploring their role in 
 Let \(K\) be a field whose characteristic is neither \(2\) nor \(3\).
 An elliptic curve \(E\) over \(K\) in Weierstrass form is defined by
 \[
-    E \colon y^2 = x^3 + Ax + B, \quad \text{where } A, B \in K \text{ and } 4A^3 + 27B^2 \neq 0.
+    E \colon y^2 = x^3 + ax + b, \quad \text{where } a, b \in K \text{ and } 4a^3 + 27b^2 \neq 0.
 \]
 We denote by \(E(K)\) the set of points \((x, y) \in K^2\) satisfying this equation, together with the point at infinity \(\infty\), which serves as the identity element.
 
@@ -26,7 +26,7 @@ We denote by \(E(K)\) the set of points \((x, y) \in K^2\) satisfying this equat
             m &=
             \begin{cases}
                 (y_2 - y_1) / (x_2 - x_1) & \text{if } P \neq Q, \\
-                (3x_1^2 + A) / 2y_1 & \text{if } P = Q,
+                (3x_1^2 + a) / 2y_1 & \text{if } P = Q,
             \end{cases} \\
             x_3 &= m^2 - x_1 - x_2, \\
             y_3 &= m(x_1 - x_3) - y_1.
@@ -39,19 +39,19 @@ We denote by \(E(K)\) the set of points \((x, y) \in K^2\) satisfying this equat
 To see how these algebraic equations arise from geometry, consider the line \(\ell\) passing through \(P = (x_1, y_1)\) and \(Q = (x_2, y_2)\).
 If \(P \neq Q\) and \(x_1 \neq x_2\), the line is the secant line through \(P\) and \(Q\), with slope \(m = (y_2 - y_1) / (x_2 - x_1)\).
 If \(P = Q\) and \(y_1 \neq 0\), the line is the tangent to the curve at \(P\).
-Implicitly differentiating \(y^2 = x^3 + Ax + B\) with respect to \(x\) yields
+Implicitly differentiating \(y^2 = x^3 + ax + b\) with respect to \(x\) yields
 \[
-    2y \frac{\mathrm{d}y}{\mathrm{d}x} = 3x^2 + A \implies m = \frac{\mathrm{d}y}{\mathrm{d}x} = \frac{3x_1^2 + A}{2y_1}.
+    2y \frac{\mathrm{d}y}{\mathrm{d}x} = 3x^2 + a \implies m = \frac{\mathrm{d}y}{\mathrm{d}x} = \frac{3x_1^2 + a}{2y_1}.
 \]
 
 The equation of \(\ell\) is \(y = m(x - x_1) + y_1\).
-To find the intersection of \(\ell\) with the curve \(y^2 = x^3 + Ax + B\), we substitute \(y\) into the curve equation
+To find the intersection of \(\ell\) with the curve \(y^2 = x^3 + ax + b\), we substitute \(y\) into the curve equation
 \[
-    \bigl(m(x - x_1) + y_1\bigr)^2 = x^3 + Ax + B.
+    \bigl(m(x - x_1) + y_1\bigr)^2 = x^3 + ax + b.
 \]
 Expanding and rearranging into standard polynomial form gives
 \[
-    x^3 - m^2 x^2 + \bigl(A - 2m(y_1 - m x_1)\bigr)x + \bigl(B - (y_1 - m x_1)^2\bigr) = 0.
+    x^3 - m^2 x^2 + \bigl(a - 2m(y_1 - m x_1)\bigr)x + \bigl(b - (y_1 - m x_1)^2\bigr) = 0.
 \]
 This is a monic cubic polynomial whose roots are the \(x\)-coordinates of the three intersection points \(P\), \(Q\), and the third intersection point \(-R = (x_3, y_3')\).
 Factoring as \((x - x_1)(x - x_2)(x - x_3) = 0\), the coefficient of \(x^2\) is \(-(x_1 + x_2 + x_3)\).
@@ -67,39 +67,39 @@ By the geometric definition, the sum \(P + Q\) is the reflection of this third i
 
 \section*{Selecting Elliptic Curves for Cryptography}
 
-To instantiate Diffie--Hellman key exchange over an elliptic curve group \(E(\mathbb{F}_p)\), we must choose the prime \(p\) and curve coefficients \(A, B \in \mathbb{F}_p\) such that the discrete logarithm problem is computationally infeasible.
-By the Pohlig--Hellman algorithm, the group order \(N = \#E(\mathbb{F}_p)\) must not be smooth; ideally, \(N\) should be prime, or a small cofactor times a large prime.
+To instantiate Diffie--Hellman key exchange over an elliptic curve group \(E(\mathbb{F}_p)\), we must choose the prime \(p\) and curve coefficients \(a, b \in \mathbb{F}_p\) such that the discrete logarithm problem is computationally infeasible.
+By the Pohlig--Hellman algorithm, the group order \(N = |E(\mathbb{F}_p)|\) must not be smooth; ideally, \(N\) should be prime, or a small cofactor times a large prime.
 
 \subsection*{Bounding and Counting Curve Points}
 
 How many points can an elliptic curve have over a finite field \(\mathbb{F}_p\)?
-Heuristically, for each \(x \in \mathbb{F}_p\), the value \(x^3 + Ax + B\) is a quadratic residue with probability \(\approx 1/2\) (yielding two points), zero with probability \(1/p\) (yielding one point), and a non-residue with probability \(\approx 1/2\) (yielding no points).
+Heuristically, for each \(x \in \mathbb{F}_p\), the value \(x^3 + ax + b\) is a quadratic residue with probability \(\approx 1/2\) (yielding two points), zero with probability \(1/p\) (yielding one point), and a non-residue with probability \(\approx 1/2\) (yielding no points).
 Including \(\infty\), the expected number of points is \(p + 1\).
 Hasse formalized this intuition with a strict bound.
 
 \begin{theorem}[Hasse's Theorem]\label{thm:hasse}
     Let \(E\) be an elliptic curve defined over \(\mathbb{F}_p\). The number of \(\mathbb{F}_p\)-rational points satisfies
     \[
-        \bigl| \#E(\mathbb{F}_p) - (p + 1) \bigr| \leq 2\sqrt{p}.
+        \bigl| |E(\mathbb{F}_p)| - (p + 1) \bigr| \leq 2\sqrt{p}.
     \]
 \end{theorem}
 
 The interval \([p + 1 - 2\sqrt{p}, p + 1 + 2\sqrt{p}]\) is known as the \emph{Hasse interval}.
-To find a curve with prime order, we can choose random parameters \(A, B \in \mathbb{F}_p\) and check if \(\#E(\mathbb{F}_p)\) is prime.
+To find a curve with prime order, we can choose random parameters \(a, b \in \mathbb{F}_p\) and check if \(|E(\mathbb{F}_p)|\) is prime.
 The feasibility of this approach depends on the distribution of curve orders.
 
 \begin{theorem}[Lenstra~\cite{Lenstra1987}]\label{thm:lenstra}
-    Let \(A, B \in \mathbb{F}_p\) be chosen uniformly at random subject to \(4A^3 + 27B^2 \not\equiv 0 \pmod{p}\).
-    Then \(\#E(\mathbb{F}_p)\) is distributed roughly uniformly across the Hasse interval.
+    Let \(a, b \in \mathbb{F}_p\) be chosen uniformly at random subject to \(4a^3 + 27b^2 \not\equiv 0 \pmod{p}\).
+    Then \(|E(\mathbb{F}_p)|\) is distributed roughly uniformly across the Hasse interval.
 \end{theorem}
 
 By the Prime Number Theorem, a random integer of magnitude \(\approx p\) is prime with probability approximately \(\frac{1}{\ln p}\).
-Hence, repeatedly sampling random parameters \(A, B\) yields a curve of prime order after \(O(\log p)\) trials on average.
+Hence, repeatedly sampling random parameters \(a, b\) yields a curve of prime order after \(O(\log p)\) trials on average.
 
-To test candidates, we need an efficient method to compute \(\#E(\mathbb{F}_p)\).
+To test candidates, we need an efficient method to compute \(|E(\mathbb{F}_p)|\).
 
 \begin{theorem}[Schoof~\cite{Schoof1985}]\label{thm:schoof}
-    There exists a deterministic algorithm that computes \(\#E(\mathbb{F}_p)\) in \(O((\log p)^8)\) bit operations.
+    There exists a deterministic algorithm that computes \(|E(\mathbb{F}_p)|\) in \(O((\log p)^8)\) bit operations.
 \end{theorem}
 
 \subsection*{A Cautionary Shortcut: Supersingular Curves}
@@ -107,16 +107,16 @@ To test candidates, we need an efficient method to compute \(\#E(\mathbb{F}_p)\)
 Because point counting via Schoof's algorithm can be computationally intensive, one might consider choosing curves whose order is known without counting.
 For instance, suppose we choose a prime \(p\) such that \(p + 1 = 2p'\) for some large prime \(p'\), and consider the curve
 \[
-    E \colon y^2 = x^3 + B \quad (\text{with } A = 0).
+    E \colon y^2 = x^3 + b \quad (\text{with } a = 0).
 \]
 When \(p \equiv 2 \pmod{3}\), every element in \(\mathbb{F}_p\) is a unique cube (the map \(x \mapsto x^3\) is an automorphism of \(\mathbb{F}_p^\times\)).
-As \(x\) ranges over \(\mathbb{F}_p\), the polynomial \(x^3 + B\) assumes each value in \(\mathbb{F}_p\) exactly once:
+As \(x\) ranges over \(\mathbb{F}_p\), the polynomial \(x^3 + b\) assumes each value in \(\mathbb{F}_p\) exactly once:
 it takes the value \(0\) once (contributing 1 point \((x, 0)\)), quadratic residues \((p-1)/2\) times (contributing \(2 \cdot (p-1)/2 = p-1\) points), and quadratic non-residues \((p-1)/2\) times (contributing 0 points).
 Together with \(\infty\), the total number of points is
 \[
-    \#E(\mathbb{F}_p) = 1 + (p - 1) + 1 = p + 1 = 2p'.
+    |E(\mathbb{F}_p)| = 1 + (p - 1) + 1 = p + 1 = 2p'.
 \]
-A similar phenomenon occurs for \(y^2 = x^3 + Ax\) (with \(B = 0\)) when \(p \equiv 3 \pmod{4}\), which also has \(\#E(\mathbb{F}_p) = p + 1\).
+A similar phenomenon occurs for \(y^2 = x^3 + ax\) (with \(b = 0\)) when \(p \equiv 3 \pmod{4}\), which also has \(|E(\mathbb{F}_p)| = p + 1\).
 Such curves are called \emph{supersingular}.
 
 This construction appears attractive: it immediately produces a subgroup of large prime order \(p'\) without running point counting algorithms.
@@ -133,9 +133,9 @@ However, as we will see shortly, this choice is completely insecure: the conditi
 
 \begin{example}[Two-Torsion Points]
     For \(n = 2\), a point \(P = (x, y) \in E(K)\) satisfies \(2P = \infty\) if and only if \(P = -P = (x, -y)\), which occurs if and only if \(y = 0\).
-    Substituting \(y = 0\) into \(y^2 = x^3 + Ax + B\), the affine \(2\)-torsion points correspond to roots of the cubic polynomial
+    Substituting \(y = 0\) into \(y^2 = x^3 + ax + b\), the affine \(2\)-torsion points correspond to roots of the cubic polynomial
     \[
-        x^3 + Ax + B = 0.
+        x^3 + ax + b = 0.
     \]
 
     If the polynomial has no roots in \(K\), then \(E(K)[2] = \{ \infty \} \cong \{0\}\).
@@ -146,7 +146,7 @@ However, as we will see shortly, this choice is completely insecure: the conditi
     \]
 \end{example}
 
-Notice that over an algebraically closed field \(\overline{K}\) (where every non-constant polynomial factors completely into linear factors), the cubic always has three distinct roots (since \(4A^3 + 27B^2 \neq 0\)).
+Notice that over an algebraically closed field \(\overline{K}\) (where every non-constant polynomial factors completely into linear factors), the cubic always has three distinct roots (since \(4a^3 + 27b^2 \neq 0\)).
 Thus, \(E(\overline{K})[2] \cong \mathbb{Z}_2 \times \mathbb{Z}_2\).
 This two-dimensional structure generalizes to all torsion orders coprime to the field characteristic.
 
@@ -168,7 +168,7 @@ The proof of \Cref{thm:full-torsion} is beyond the scope of this course.
 \end{corollary}
 
 \begin{proof}
-    Let \(n = \#E(\mathbb{F}_p)\).
+    Let \(n = |E(\mathbb{F}_p)|\).
     If \(p \nmid n\), then by Lagrange's Theorem, \(nP = \infty\) for every \(P \in E(\mathbb{F}_p)\).
     Therefore,
     \[
@@ -278,6 +278,6 @@ While generic algorithms on \(E(\mathbb{F}_p)\) take exponential time \(O(\sqrt{
 \]
 
 For this reduction to not compromise security, we need \(k\) to be sufficiently large so that discrete logarithms in \(\mathbb{F}_{p^k}^\times\) remain intractable.
-This explains why the earlier shortcut of choosing \(A = 0\) with \(p + 1 = 2p'\) fails: because \(n = p' \mid (p + 1) \mid (p^2 - 1)\), the curve has \(k = 2\), reducing the problem to a \(512\)-bit field \(\mathbb{F}_{p^2}^\times\) that is readily broken by index calculus.
+This explains why the earlier shortcut of choosing \(a = 0\) with \(p + 1 = 2p'\) fails: because \(n = p' \mid (p + 1) \mid (p^2 - 1)\), the curve has \(k = 2\), reducing the problem to a \(512\)-bit field \(\mathbb{F}_{p^2}^\times\) that is readily broken by index calculus.
 For standard curves, \(k\) is typically on the order of \(n\) itself (\(k \approx 2^{256}\)), making the reduction harmless.
 At the same time, for constructive pairing-based protocols (such as tripartite Diffie--Hellman), we want \(k\) to be small enough so that pairings are efficiently computable, while ensuring that \(p^k\) is large enough (e.g., \(\approx 3072\) bits) to withstand subexponential attacks.

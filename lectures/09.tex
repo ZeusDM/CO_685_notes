@@ -54,13 +54,13 @@ Furthermore, an attack using GNFS or index calculus must work in the ambient mul
 
 \paragraph*{Approach 4: Polynomial rings and extension fields}
 
-Another idea is to work in a finite field extension \(\mathbb{F}_q = \mathbb{F}_{p^d} \cong \mathbb{F}_p[x] / (f(x))\), where \(f(x) \in \mathbb{F}_p[x]\) is an irreducible polynomial of degree \(d\).
+Another idea is to work in a finite field extension \(\mathbb{F}_q = \mathbb{F}_{p^d} \cong \mathbb{F}_p[x] / (f(x))\) (writing \(\mathbb{F}_p = \mathbb{Z}_p\) for the prime field of order \(p\)), where \(f(x) \in \mathbb{F}_p[x]\) is an irreducible polynomial of degree \(d\).
 In fact, all finite fields can be formed this way, and the multiplicative group \(\mathbb{F}_q^\times\) is cyclic of order \(p^d - 1\).
 
-To achieve the same representation size as a prime field \(\mathbb{Z}_{p'}\), we need \(d \log p \approx \log p'\).
+To achieve the same representation size as a prime field \(\mathbb{Z}_{p'}\), we need \(d \ln p \approx \ln p'\).
 However, discrete logarithm in \(\mathbb{F}_{p^d}\) is strictly easier than in \(\mathbb{Z}_{p'}\): for fixed small \(p\) (such as characteristic \(2\)), the best attack \cite{GrangerKleinjungZumbragel2018} runs in \emph{quasipolynomial time} in \(d\):
 \[
-    \exp\left( \left(\frac{1}{\log 2} + o(1)\right) \log^2 d \right).
+    \exp\left( \left(\frac{1}{\ln 2} + o(1)\right) \ln^2 d \right).
 \]
 Hence, finite fields of small characteristic cannot provide adequate security.
 

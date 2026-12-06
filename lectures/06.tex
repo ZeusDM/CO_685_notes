@@ -60,7 +60,7 @@ In either case, \(n\) is definitively composite.
 \begin{algorithm}[htbp]
     \caption{Miller--Rabin Primality Test}\label{alg:miller-rabin}
     \begin{algorithmic}[1]
-        \Input odd integer \(n \geq 3\) and candidate base \(a \in \{2, \dots, n-2\}\)
+        \Input odd integer \(n \geq 5\) and candidate base \(a \in \{2, \dots, n-2\}\)
         \Output \textup{composite} or \textup{probably prime}
         \State factor \(n - 1 = 2^e k\) with \(k\) odd
         \State set \(x \gets a^k \pmod{n}\)

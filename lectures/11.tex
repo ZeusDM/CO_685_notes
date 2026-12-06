@@ -10,8 +10,8 @@
     The prime \(p\) is a generalized Mersenne prime: its binary expansion is sparse, allowing modular reduction to be computed efficiently via word shifts and additions on 32-bit registers.
     The coefficient \(a = -3\) is chosen for performance: in Jacobian projective coordinates \([X : Y : Z]\), the tangent slope formula in point doubling involves \(3X^2 + aZ^4\); when \(a = -3\), this factors as \(3(X - Z^2)(X + Z^2)\), saving several modular multiplications.
 
-    In fact, NIST/NSA didn't provide \(b\) directly, but instead provided a seed value \(s\) and defined \(b\) as the first 32 bytes of the SHA-1 hash of \(s\).
-    The logic is that, even if NIST/NSA figured out a way to pick a "bad" \(b\) that would allow them to break the discrete logarithm problem on this curve, they wouldn't be able to engineer a specific seed \(s\) that hashes to that vulnerable curve (by preimage resistance of SHA-1), unless such weak curves are dense among all elliptic curves.
+    In fact, NIST/NSA didn't provide \(b\) directly, but instead provided a seed value \(s\) and defined \(b\) from SHA-1 hashes derived from \(s\).
+    The logic is that, even if NIST/NSA figured out a way to pick a ``bad'' \(b\) that would allow them to break the discrete logarithm problem on this curve, they wouldn't be able to engineer a specific seed \(s\) that hashes to that vulnerable curve (by preimage resistance of SHA-1), unless such weak curves are dense among all elliptic curves.
 \end{example}
 
 \begin{example}[Curve25519]

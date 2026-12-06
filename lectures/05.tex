@@ -24,7 +24,7 @@ Explicit bounds are known for finite intervals. For example, Rosser~\cite{Rosser
 Using these bounds, a random integer of bit-length \(\ell\) (in the interval \([2^{\ell-1}, 2^\ell]\)) is prime with probability at least \(\frac{1}{\ell \ln 2 + 2}\).
 While the expected number of trials to find a prime is \(O(\ell)\), sampling \(\ell^2\) candidate integers independently at random ensures that the probability of failing to find any prime is at most
 \[
-    \left( 1 - \frac{1}{\ell \ln 2 + 2} \right)^{\ell^2} \leq e^{-\ell^2 / (\ell \ln 2 + 2)} \leq e^{-\ell / (\ln 2 + 2)}.
+    \left( 1 - \frac{1}{\ell \ln 2 + 2} \right)^{\ell^2} \leq e^{-\ell^2 / (\ell \ln 2 + 2)} \leq e^{-\ell / (\ln 2 + 2)},
 \]
 which is negligible in the bit-length \(\ell\).
 Hence, to generate large primes, it suffices to have an efficient algorithm to test whether a given candidate integer is prime.
@@ -114,6 +114,6 @@ Unfortunately, there exist composite numbers with no Fermat witnesses at all in 
 \end{example}
 
 \begin{remark}
-    It is known that for any \(n \in \mathbb{Z}\), the number of Carmichael numbers in the interval \([1, n]\) is at least \(n^{2/7}\) (see~\cite{Harman2005}; see also~\cite{AlfordGranvillePomerance1994}).
+    It is known that for sufficiently large \(n\), the number of Carmichael numbers in the interval \([1, n]\) is at least \(n^{2/7}\) (see~\cite{Harman2005}; see also~\cite{AlfordGranvillePomerance1994}).
     For this reason, the Fermat test does not always reliably distinguish between prime numbers and composite numbers, since there exist infinitely many composite numbers for which the Fermat test almost always outputs ``probably prime''.
 \end{remark}

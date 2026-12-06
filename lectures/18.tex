@@ -53,7 +53,7 @@ The decryption oracle just outputs \(\bot\), giving the attacker zero useful inf
     Since \(K.\mathsf{Enc}\) is deterministic, \(\mathcal{S}\) can easily recognize the secret \(r^*\) without knowing the secret key:
     \begin{itemize}
         \item On a query \(H_1(r)\), \(\mathcal{S}\) checks whether \(K.\mathsf{Enc}(\mathsf{pk}, r) = c^*\). If so, it has found \(r = r^*\); it immediately outputs \(r\) and halts, winning the OW-CPA game. Otherwise, it checks if \((r, h) \in D_1\), returning \(h\) if found; if not, it samples \(h \xleftarrow{\$} \{0, 1\}^n\), records \((r, h) \in D_1\), and returns \(h\).
-        \item On a query \(H_2(x)\), \(\mathcal{S}\) responds identically via lazy sampling using table \(D_2\).
+        \item On a query \(H_2(x)\), \(\mathcal{S}\) checks whether \(x\) parses as \(m \parallel r\) with \(K.\mathsf{Enc}(\mathsf{pk}, r) = c^*\). If so, it immediately outputs \(r\) and halts, winning the OW-CPA game; otherwise, it responds via lazy sampling using table \(D_2\).
     \end{itemize}
 
     When \(\mathcal{A}\) queries the decryption oracle on a ciphertext \(c = (c_1, c_2, c_3) \neq c_{\mathsf{FO}}^*\), \(\mathcal{S}\) cannot decrypt \(c_1\) directly because it lacks \(\mathsf{sk}\).
@@ -71,7 +71,7 @@ The decryption oracle just outputs \(\bot\), giving the attacker zero useful inf
         \item \emph{Type 1 (Valid, Good):} The ciphertext \(c\) is valid and \(\mathcal{A}\) previously queried \(H_2(m \parallel r)\). In this case, \((m \parallel r, c_3) \in D_2\). When \(\mathcal{S}\) verifies the conditions, it evaluates \(\mathcal{O}^{H_1}(r)\) (which completes normally as long as \(r \neq r^*\)) and correctly returns \(m\), matching honest decryption.
         \item \emph{Type 2 (Invalid, Good):} The ciphertext \(c\) is invalid. Since no pair \((m, r)\) can satisfy all checks, \(\mathcal{S}\) returns \(\bot\), again matching honest decryption.
         \item \emph{Type 3 (Valid, Bad):} The ciphertext \(c\) is valid, meaning \(c_3 = H_2(m \parallel r)\), yet \(\mathcal{A}\) never queried \(H_2(m \parallel r)\). Because \((m \parallel r, c_3) \notin D_2\), \(\mathcal{S}\) mistakenly returns \(\bot\) instead of \(m\). However, since \(H_2(m \parallel r)\) has never been queried, its value is completely uniform and independent of \(\mathcal{A}\)'s view, so \(\mathcal{A}\) can guess the correct tag \(c_3\) with probability at most \(\frac{1}{2^n}\) per query.
-        \item \emph{Type 4 (Triggers Win):} During the decryption verification (or via a direct hash query), \(\mathcal{O}^{H_1}\) is evaluated on the target seed \(r^*\) where \(K.\mathsf{Enc}(\mathsf{pk}, r^*) = c^*\). The simulator detects this immediately, outputs \(r^*\), and halts, winning the OW-CPA game.
+        \item \emph{Type 4 (Triggers Win):} During the decryption verification (or via a direct hash query), \(\mathcal{O}^{H_1}\) or \(\mathcal{O}^{H_2}\) is evaluated on the target seed \(r^*\) where \(K.\mathsf{Enc}(\mathsf{pk}, r^*) = c^*\). The simulator detects this immediately, outputs \(r^*\), and halts, winning the OW-CPA game.
     \end{itemize}
 
     Finally, we bound \(\mathcal{A}\)'s advantage by partitioning its winning executions according to the queries it makes:

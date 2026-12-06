@@ -14,7 +14,7 @@
 \end{definition}
 
 \begin{theorem}[Euler's Criterion] \label{thm:euler-criterion}
-    Let \(p\) be an odd prime and \(a \in \mathbb{Z}\) with \(p \nmid a\).
+    Let \(p\) be an odd prime and \(a \in \mathbb{Z}\).
     Then
     \[
         \legendre{a}{p} \equiv a^{\frac{p-1}{2}} \pmod{p}.
@@ -130,6 +130,7 @@ Repeatedly multiply \(b\) by an appropriate power of \(c\) to decrease the order
             \Until{\(t \equiv 1 \pmod{p}\)} \Comment{\(2^i = \operatorname{ord}(b^2 a^{-1})\)}
             \State set \(b \gets b \cdot c^{2^{e-i-1}} \pmod{p}\) \label{alg:modular-square-root:update-b} \Comment{\(\operatorname{ord}(b^2 a^{-1}) \leq 2^{i-1}\)}
         \EndWhile
+        \State \Return \(b\)
     \end{algorithmic}
 \end{algorithm}
 
@@ -144,7 +145,7 @@ Repeatedly multiply \(b\) by an appropriate power of \(c\) to decrease the order
 \begin{proof}
     Initially, \((b^2 a^{-1})^{2^{e-1}} \equiv (a^r)^{2^{e-1}} = a^{\frac{p-1}{2}} \equiv 1 \pmod{p}\), so \(\operatorname{ord}(b^2 a^{-1})\) is a power of \(2\) dividing \(2^{e-1}\).
 
-    Assume that when the outer while loop in line~\ref{alg:modular-square-root:outer-loop} is reached, \(\operatorname{ord}(b^2 a^{-1})\) is a power of \(2\); which we checked above for its first iteration.
+    Assume that when the outer while loop in line~\ref{alg:modular-square-root:outer-loop} is reached, \(\operatorname{ord}(b^2 a^{-1})\) is a power of \(2\), which we checked above for its first iteration.
     Then, the inner repeat loop in line~\ref{alg:modular-square-root:inner-loop} guarantees that \(2^i = \operatorname{ord}(b^2 a^{-1})\) when it terminates.
 
     Updating \(b' = b \cdot c^{2^{e-i-1}}\) in line~\ref{alg:modular-square-root:update-b}, both \((b^2 a^{-1})^{2^{i-1}}\) and \(c^{2^{e-1}}\) have order \(2\) in \(\mathbb{Z}_p^\times\), so both equal \(-1\). Thus,
@@ -163,5 +164,5 @@ Since \(b^2 a^{-1} \equiv a^{\frac{p-1}{2}} \equiv 1 \pmod{p}\), the \nameref{al
     Since \(e = O(\log p)\), the outer while loop in line~\ref{alg:modular-square-root:outer-loop} executes at most \(O(\log p)\) times.
     In each iteration, the inner loop in line~\ref{alg:modular-square-root:inner-loop} and the update in line~\ref{alg:modular-square-root:update-b} use \(O(\log p)\) squarings and multiplications.
     Since each modular multiplication and squaring takes \(O(\log^2 p)\) time (as in \Cref{tab:arithmetic_runtimes}), the while loops perform a total of \(O(\log^2 p)\) modular operations, taking \(O(\log^4 p)\) time.
-    Thus, the \nameref{alg:modular-square-root} is runs in \(O(\log^4 p)\) time.
+    Thus, the \nameref{alg:modular-square-root} runs in \(O(\log^4 p)\) time.
 \end{remark}

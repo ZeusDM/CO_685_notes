@@ -156,9 +156,11 @@ We define two algorithms, \(\mathsf{Prover}(x, Q)\) and \(\mathsf{Verifier}(Q)\)
     \]
 
     The proof of this lemma is as follows. We have
-    \[
-        \Pr[z = \tilde z \mid c = \tilde c] = \Pr[y + \tilde c x \equiv \tilde z \pmod q \mid c = \tilde c] = \Pr[y \equiv \tilde z - \tilde c x \pmod q] = \frac{1}{q},
-    \]
+    \begin{align*}
+        \Pr[z = \tilde z \mid c = \tilde c]
+        &= \Pr[y + \tilde c x \equiv \tilde z \pmod q \mid c = \tilde c] \\
+        &= \Pr[y \equiv \tilde z - \tilde c x \pmod q] = \frac{1}{q},
+    \end{align*}
     since \(y\) is chosen uniformly at random from \(\mathbb{Z}_q\) independently of \(c\).
     Therefore,
     \[
